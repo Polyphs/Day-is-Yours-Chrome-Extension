@@ -18,7 +18,7 @@
   --lh-normal: 1.5;
   --fw-normal: 400;
   --fw-medium: 500;
-
+  color-scheme: dark;
 }
 
 [data-theme="light"] {
@@ -29,6 +29,7 @@
   --accent: #0969da;
   --accent-warm: #bc4c00;
   --border: #d0d7de;
+  color-scheme: light;
 }
 
 * {
@@ -317,6 +318,33 @@ textarea {
   font-size: var(--fs-sm);
   font-family: inherit;
   color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+}
+.widget-card input::placeholder {
+  color: var(--text-muted);
+}
+.widget-card select option {
+  background: var(--surface);
+  color: var(--text);
+}
+.widget-card input:focus,
+.widget-card select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.widget-card button {
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.widget-card button:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.widget-card .calc-btn {
+  padding: 0.5rem 0;
 }
 
 .widget-card h4 {
