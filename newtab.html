@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day is yours</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <button id="motivate-btn" class="motivate-btn">Make today count</button>
+      <div class="time-display">
+        <div id="clock" class="clock">--:--:--</div>
+        <div class="timezone-controls">
+          <select id="timezone-select" aria-label="Select time zone"></select>
+          <button id="set-default-tz" class="btn-small">Set as Default</button>
+        </div>
+        <div id="timezone-info" class="timezone-info"></div>
+      </div>
+    </header>
+
+    <section class="date-hierarchy" id="date-hierarchy">
+      <!-- Populated by JS -->
+    </section>
+
+    <section id="weather-section" class="weather-section" style="display:none;">
+      <div id="weather-content"></div>
+    </section>
+
+    <section class="tasks-section">
+      <h2>Today’s Focus</h2>
+      <div class="task-group">
+        <label>1 Most Important Task</label>
+        <input type="text" id="task-1" class="task-input important" placeholder="The single most important thing today...">
+      </div>
+      <div class="task-group">
+        <label>3 Major Tasks</label>
+        <input type="text" class="task-input major" data-index="0" placeholder="Major task 1">
+        <input type="text" class="task-input major" data-index="1" placeholder="Major task 2">
+        <input type="text" class="task-input major" data-index="2" placeholder="Major task 3">
+      </div>
+      <div class="task-group">
+        <label>5 Smaller Priorities</label>
+        <input type="text" class="task-input small" data-index="0" placeholder="Priority 1">
+        <input type="text" class="task-input small" data-index="1" placeholder="Priority 2">
+        <input type="text" class="task-input small" data-index="2" placeholder="Priority 3">
+        <input type="text" class="task-input small" data-index="3" placeholder="Priority 4">
+        <input type="text" class="task-input small" data-index="4" placeholder="Priority 5">
+      </div>
+    </section>
+
+    <aside id="widgets-panel" class="widgets-panel">
+      <h3>Widgets</h3>
+      <div id="widgets-container"></div>
+    </aside>
+
+    <section class="journal-section" id="journal-section">
+      <!-- Dynamic journal boxes rendered by JS -->
+    </section>
+
+    <footer>
+      <button id="theme-toggle" class="btn-small" title="Toggle light/dark">☾</button>
+      <button id="open-settings" class="btn-text">Settings & Widgets</button>
+      <span id="sync-status">Local</span>
+    </footer>
+  </div>
+
+  <script src="js/newtab.js"></script>
+</body>
+</html>
