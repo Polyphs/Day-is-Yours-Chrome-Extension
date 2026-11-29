@@ -59,7 +59,7 @@ A slide-in panel where every control works inline and changes apply instantly, w
     | Lavender tide | light | Serif | Crimson Pro / Crimson Pro | https://colorhunt.co/palette/fff2e0c0c9eea2aadb898ac4 |
     | Sea grass | dark | Gothic | UnifrakturMaguntia / EB Garamond | https://colorhunt.co/palette/bfcba85b8a7256776c464f41 |
     | Twilight harbour | dark | Serif | Playfair Display / Source Serif 4 | https://colorhunt.co/palette/363062435585818fb4f5e8c7 |
-    | Abyss | dark | Serif | DM Serif Display / Libre Baskerville | https://colorhunt.co/palette/1534483c5b6f948979dfd0b8 |
+    | Abyss | dark | Sans serif | DM Sans / DM Sans | https://colorhunt.co/palette/1534483c5b6f948979dfd0b8 |
 
   - Accent and "today" colours are lightly adjusted from each palette to meet contrast: body text is 9.5 to 11.8:1, secondary text at least 4.8:1, button text at least 4.6:1.
   - The saturated teal on near-black (#071c23) looked like generic AI styling, so it was dropped.
