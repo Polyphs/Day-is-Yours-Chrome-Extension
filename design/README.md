@@ -2,7 +2,7 @@
 
 These are the design direction and a clickable mockup for the Chrome Web Store launch. They are design only: the extension code is unchanged.
 
-- **Mockup:** open `newtab-mockup.html` in a browser. It is self-contained and uses sample data.
+- **Mockups:** open `newtab-mockup.html` (new tab) or `reports-mockup.html` (Reports) in a browser. Both are self-contained and use sample data.
 - **Full recommendations** (competitor research, store requirements, roadmap): [Claude Doc](https://claude.ai/artifact/TDuNcRYH1jkmYwsLeu2DTG)
 
 ## Positioning
@@ -49,6 +49,16 @@ These are the design direction and a clickable mockup for the Chrome Web Store l
 - A slide-in panel with 5 tabs: General, Appearance, Today, Widgets, and Data & privacy.
 - Changes apply instantly, with no Save button.
 
+### Reports (`reports-mockup.html`)
+- **Range:** switch between 4 weeks, 12 weeks and the year.
+- **Summary:** stacked days, % of days the 1 was finished, the longest stack (2 missed days allowed), and tasks pruned this week.
+- **Kelp forest:** one frond per month, with one leaf per stacked day (all 3 rings done).
+- **Year in marks:** a 53 x 7 grid with the same shapes as the week view. Hover or keyboard focus shows the day's details.
+- **Tasks:** done, carried and pruned per week, with a kind nudge about pruned tasks.
+- **Feelings:** a 2 x 2 grid of energy against pleasantness, with counts for each feeling word and no judgement.
+- **Daily ritual:** the % of days for Affirm, Check in and Reflect, each with a weekly sparkline.
+- **When you show up:** activity in each time period, pointing to your best window for the 1.
+- **Privacy:** everything is computed on the device.
+
 ## Not yet designed
-- Reports screen (year grid, kelp frond, graphs)
 - First-run welcome
