@@ -1,0 +1,54 @@
+# Redesign: design notes and mockup
+
+These are the design direction and a clickable mockup for the Chrome Web Store launch. They are design only: the extension code is unchanged.
+
+- **Mockup:** open `newtab-mockup.html` in a browser. It is self-contained and uses sample data.
+- **Full recommendations** (competitor research, store requirements, roadmap): [Claude Doc](https://claude.ai/artifact/TDuNcRYH1jkmYwsLeu2DTG)
+
+## Positioning
+
+"Make every day count toward what matters." Each new tab is a cue to take one small step. The structure is a purpose, a time lens that counts toward it, today's 1-3-5, a daily ritual (Affirm, Check, Reflect), and progress drawn from local data.
+
+## Decisions so far (2026-11-28/29)
+
+### Today
+- **1-3-5 tasks:** all editable inline, with checkboxes. Enter moves to the next task.
+- **No separate goal object:** the 1 can be the goal, or 1-3-5 can be read as 1 goal, 3 supporting goals and 5 next actions.
+
+### Daily ritual
+- **Affirm:** a morning affirmation. The button glows from 4 to 11 AM.
+- **Check:** a feelings check-in. You pick one of 16 feeling words, arranged by energy and pleasantness, and can add an optional note. The app answers with one line that acknowledges the feeling, with no advice. The button glows from 11 AM to 6 PM.
+- **Reflect:** an evening reflection. The button glows after 6 PM.
+- **Tide rings:** the three steps are drawn as Rising (affirm), High (check-in) and Ebb (reflect).
+
+### Fresh start every day
+- Yesterday's unfinished tasks go to a hidden Pending drawer.
+- Picking 1, 3 or 5 on a task brings it back into today. If that tier is full, you choose which task to swap out, and the swapped task goes back to Pending.
+- Each pending task shows a 3-day countdown and is pruned after 3 days. The drawer holds at most 24 tasks.
+- A history of done, carried and pruned counts is kept for reports.
+
+### Time
+- **Time lens:** tap the countdown to cycle through days left, weeks left, hours left today and % of the year. It's paired with an inspiring message that changes once a day, not with task dates.
+- **Periods:** Early Club (4-6), Morning (6-11), Noon (11-15), Evening (15-19), Night (19-23) and Midnight (23-4). They set the greeting and the colours.
+
+### Nature
+- The sun travels an arc from sunrise to sunset.
+- After sunset, a moon with the current phase travels from sunset to the next sunrise. A new moon is grey.
+- The date line aligns with the start of the arc. Weather, moon, daylight, season and solstice details appear on hover.
+
+### Week view
+- **New tab:** a rolling 5 weeks (2 back, the current week boxed, 2 ahead), with scrolling to other weeks.
+- **Reports:** the full 53 x 7 year grid, plus a kelp frond that grows one leaf per stacked day.
+- **Shapes:** today is a triangle, done days are filled circles (more fill for more rings completed), quiet days are a faint dot, and future days are empty circles.
+- **Rollover and keyboard focus:** shows the day's feeling, affirmation, reflection and done tasks. A "Hide journal in previews" option hides the journal text.
+
+### Utilities
+- Notes, calculator and converters live in a Tools drawer, so quick jobs don't need a context switch.
+
+### Settings
+- A slide-in panel with 5 tabs: General, Appearance, Today, Widgets, and Data & privacy.
+- Changes apply instantly, with no Save button.
+
+## Not yet designed
+- Reports screen (year grid, kelp frond, graphs)
+- First-run welcome

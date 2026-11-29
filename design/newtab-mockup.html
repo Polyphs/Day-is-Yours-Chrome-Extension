@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day is Yours mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tender, unhurried; a tide pool at different hours.
+   IDEA: the page behaves like a tide chart pinned above a desk: today's water level, the moon, the week's marks.
+   PICTURE: the new tab itself; hero clock over a daylight arc, three Tide rings, and the 5-week strip.
+   COLOUR and TYPE: deep sea teal, sea-foam, one coral accent; Outfit for numbers, Inter for words.
+   LAYOUT: one centred column for focus, rings at right, week strip below, drawers slide from the edges. */
+:root{color-scheme:light dark;
+ --bg1:light-dark(#dcefeb,#0a2a33);--bg2:light-dark(#f4f8f5,#071c22);
+ --ink:light-dark(#0c2f38,#e4f2ef);--soft:light-dark(#4f6f74,#9fbfbd);
+ --line:light-dark(#b8d6d2,#1f4b55);--card:light-dark(#ffffffcc,#0f3540cc);
+ --sea:light-dark(#0f6e78,#4fc3c0);--coral:#ef7a5d;--faint:light-dark(#9cb9b6,#3c6870)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.morning{--bg1:light-dark(#fbe7d3,#2b2a3a);--bg2:light-dark(#e3f1ee,#0d2730)}
+body.evening{color-scheme:dark;--bg1:#13324a;--bg2:#06161d;--ink:#e4f2ef;--soft:#9fbfbd;--line:#24505c;--card:#0f3540d9;--sea:#4fc3c0;--faint:#3c6870}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .8s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.note{font-size:13px;color:var(--soft);text-align:center;padding:8px 16px;margin:0}
+.mock{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px 16px;font-size:13px;color:var(--soft)}
+.mock input{width:min(260px,60vw);accent-color:var(--sea)}
+.mock select,.mock button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 8px;min-height:32px;font-size:13px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px 16px 4px}
+.acts button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 22px;min-height:46px;font:600 17px Outfit,sans-serif}
+.acts button.due{border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 25%,transparent)}
+.acts button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tk{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px}
+.acts button.on .tk::after{content:"✓"}
+.sky{width:min(560px,100%);margin:8px auto 0}
+.skyhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);padding:0 calc(10/520*100%)}
+.demo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}
+.demo button,.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px}
+.demo button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);font-size:14px;color:var(--soft)}
+.wx{position:relative}
+.wxcard{display:none;position:absolute;right:0;top:110%;text-align:left;width:250px;background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:14px;z-index:5;color:var(--ink)}
+.wx:hover .wxcard,.wx:focus-within .wxcard{display:block}
+.wxcard div{display:flex;justify-content:space-between;padding:3px 0}
+main{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px}
+.hero{text-align:center}
+.one.flash{box-shadow:0 0 0 4px var(--coral);transition:box-shadow .3s}
+.arc{width:100%;aspect-ratio:520/130;display:block;margin:4px 0 -60px}
+.clock{font:200 clamp(64px,11vw,128px)/1 Outfit,sans-serif;letter-spacing:-.02em}
+.greet{font-size:22px;margin:6px 0 2px}
+.lens{border:0;background:none;font:600 18px Outfit,sans-serif;color:var(--sea);padding:8px;border-bottom:2px dashed var(--line)}
+.msg{color:var(--soft);margin:6px 0 22px;font-style:italic}
+.one{display:flex;gap:12px;align-items:center;max-width:600px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;text-align:left}
+.one label{font-size:13px;color:var(--soft);display:block}
+.one input[type=text]{width:100%;border:0;background:none;font-size:20px;color:var(--ink);padding:2px 0}
+.ck{width:28px;height:28px;accent-color:var(--sea);flex:none}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:600px;margin:12px auto 0;text-align:left}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+summary span{font-weight:400;color:var(--soft);font-size:14px}
+.task{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.task.done span{text-decoration:line-through;color:var(--soft)}
+.task input[type=checkbox]{width:20px;height:20px;accent-color:var(--sea);flex:none}
+.ti{flex:1;border:0;border-bottom:1px solid transparent;background:none;color:var(--ink);font:15px Inter,sans-serif;padding:4px 0}
+.ti:hover{border-bottom-color:var(--line)}.ti::placeholder{color:var(--faint)}
+.task.done .ti{text-decoration:line-through;color:var(--soft)}
+.side{display:flex;flex-direction:column;gap:16px;padding-top:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{font:600 17px Outfit,sans-serif;margin:0 0 8px}
+.rings{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+.rings svg{width:120px;height:120px}
+.rl button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 0;min-height:36px;font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.weeks h2{display:flex;justify-content:space-between;align-items:center}
+.weeks .nav button{border:1px solid var(--line);background:none;border-radius:8px;width:36px;height:32px}
+.grid{display:grid;grid-template-columns:44px repeat(7,1fr);gap:4px;font-size:12px;color:var(--soft);text-align:center}
+.wk{display:contents}
+.cur>*{background:color-mix(in srgb,var(--sea) 14%,transparent)}
+.cur>:first-child{border-radius:8px 0 0 8px}.cur>:last-child{border-radius:0 8px 8px 0}
+.cell{height:34px;display:grid;place-items:center;border-radius:6px;position:relative}
+.cell svg{width:22px;height:22px}
+.wn{display:grid;place-items:center;font-weight:600}
+.tip{position:fixed;z-index:9;max-width:280px;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--ink);pointer-events:none;display:none;text-align:left}
+.tip b{font-family:Outfit,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--soft);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:4px}
+.foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;grid-column:1/-1}
+.drawer{position:fixed;top:0;bottom:0;width:min(380px,92vw);background:var(--bg2);border:1px solid var(--line);padding:20px;z-index:20;transition:transform .35s;overflow:auto}
+.drawer.left{left:0;transform:translateX(-105%)}.drawer.right{right:0;transform:translateX(105%)}
+.drawer.open{transform:none}
+.drawer h2{font:600 20px Outfit,sans-serif;margin:0 0 4px}
+.x{float:right;border:0;background:none;font-size:22px;width:40px;height:40px}
+.pend{border-bottom:1px solid var(--line);padding:10px 0}
+.pend small{color:var(--soft)}.pend small.soon{color:var(--coral)}
+.pick{display:flex;gap:6px;margin-top:6px}
+.pick button{border:1px solid var(--line);background:none;border-radius:8px;min-width:44px;height:34px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}
+.tabs button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px}
+.tabs button[aria-selected=true]{background:var(--sea);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:30;padding:16px}
+.modal.open{display:grid}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(440px,100%)}
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}.fchip[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}.heard{min-height:22px;margin:8px 0 0;color:var(--sea);font-style:italic}
+.box textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px Inter;padding:10px}
+.box .act{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.box .act button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px}
+.box .act .pri{background:var(--sea);color:#fff;border-color:var(--sea)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{padding-top:0}}
+@media(max-width:560px){.tiers{grid-template-columns:1fr}.rings{grid-template-columns:1fr;justify-items:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="day">
+<div class="mock" role="group" aria-label="Mockup controls">
+ <span>Mockup control, sample data. Preview any time:</span>
+ <input type="range" id="scrub" min="0" max="1439" step="5" aria-label="Preview time of day">
+ <b id="period">Morning</b>
+ <button id="now">Now</button>
+ <span>Moon:</span>
+ <select id="phase" aria-label="Preview moon phase"><option value="0">New</option><option value=".15">Waxing crescent</option><option value=".25">First quarter</option><option value=".5">Full</option><option value=".62" selected>Waning gibbous (today)</option><option value=".75">Last quarter</option></select>
+</div>
+<div class="acts" role="group" aria-label="Daily ritual">
+ <button id="bAff" data-ring="rise"><span class="tk"></span>Affirm</button>
+ <button id="bChk" data-ring="high"><span class="tk"></span>Check</button>
+ <button id="bRef" data-ring="ebb"><span class="tk"></span>Reflect</button>
+</div>
+<main>
+ <section class="hero">
+  <div class="sky">
+   <div class="skyhead"><span>Sunday, 29 November 2026 · Q4 · Week 48 of 53</span>
+    <span class="wx" tabindex="0"><span id="wxI">☀ 27°</span> Chennai
+     <span class="wxcard" role="tooltip">
+      <div><span>Sunrise</span><b>06:13</b></div>
+      <div><span>Sunset</span><b>17:41</b></div>
+      <div><span>Daylight</span><b>11h 28m</b></div>
+      <div><span>Moon</span><b id="moonTxt"></b></div>
+      <div><span>Season</span><b>Late autumn</b></div>
+      <div><span>Winter solstice</span><b>in 23 days</b></div>
+     </span></span></div>
+   <svg class="arc" viewBox="0 0 520 130" aria-label="Sun and moon track from sunrise to sunset and through the night"><path d="M10 112 Q260 -50 510 112" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><g id="orb"></g><text id="lL" x="10" y="128" font-size="12" fill="var(--soft)"></text><text id="lR" x="510" y="128" font-size="12" text-anchor="end" fill="var(--soft)"></text></svg>
+  </div>
+  <div class="clock" id="clock">14:25</div>
+  <p class="greet" id="greet">Good afternoon, Ponni.</p>
+  <button class="lens" id="lens" title="Tap to change how time is counted">33 days left in 2026</button>
+  <p class="msg" id="msg">Finish what you started. One clear task beats ten open ones.</p>
+
+  <div class="one">
+   <input type="checkbox" class="ck" id="c1" aria-label="Mark the 1 task done">
+   <div style="flex:1"><label for="t1">The 1 that makes today a win</label><input type="text" id="t1" value="Write the store listing for Day is Yours"></div>
+  </div>
+  <div class="tiers">
+   <details open id="d3"><summary>3 major <span id="s3"></span></summary><div id="l3"></div></details>
+   <details id="d5"><summary>5 small <span id="s5"></span></summary><div id="l5"></div></details>
+  </div>
+ </section>
+
+ <aside class="side">
+  <div class="panel">
+   <h2>Today's tide</h2>
+   <div class="rings">
+    <svg viewBox="0 0 120 120" id="ringsvg" aria-hidden="true"></svg>
+    <div class="rl" id="rl"></div>
+   </div>
+  </div>
+  <div class="panel weeks">
+   <h2>Your weeks <span class="nav"><button id="up" aria-label="Earlier weeks">▲</button> <button id="down" aria-label="Later weeks">▼</button></span></h2>
+   <div class="grid" id="grid"></div>
+   <div class="legend">
+    <span><svg width="14" height="14"><polygon points="7,1 13,13 1,13" fill="var(--coral)"/></svg>Today</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--sea)"/></svg>Stacked</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="2" fill="var(--faint)"/></svg>Quiet day</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--faint)"/></svg>Ahead</span>
+   </div>
+   <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;color:var(--soft)"><input type="checkbox" id="hide"> Hide journal in previews</label>
+  </div>
+ </aside>
+
+ <div class="foot">
+  <button class="chip" id="openPend">Pending <span id="pc"></span></button>
+  <button class="chip" id="openTools">Tools</button>
+  <button class="chip" id="openSet">Settings</button>
+ </div>
+</main>
+
+<div class="drawer left" id="pend" aria-label="Pending tasks">
+ <button class="x" data-close aria-label="Close">×</button>
+ <h2>Pending</h2>
+ <p class="note" style="text-align:left;padding:0">Today starts fresh. Bring a task back by choosing 1, 3 or 5. Untouched tasks leave after 3 days.</p>
+ <div id="plist"></div>
+</div>
+
+<div class="drawer right" id="tools" aria-label="Tools">
+ <button class="x" data-close aria-label="Close">×</button>
+ <h2>Tools</h2>
+ <p class="note" style="text-align:left;padding:0">Quick jobs without leaving the tab.</p>
+ <div class="row"><span>Quick note</span><span>›</span></div>
+ <div class="row"><span>Calculator</span><span>›</span></div>
+ <div class="row"><span>Currency: 100 USD</span><b>8,412 INR</b></div>
+ <div class="row"><span>Units: 5 km</span><b>3.11 mi</b></div>
+ <div class="row"><span>World clocks</span><span>London 08:55</span></div>
+</div>
+
+<div class="drawer right" id="set" aria-label="Settings">
+ <button class="x" data-close aria-label="Close">×</button>
+ <h2>Settings</h2>
+ <div class="tabs" role="tablist" id="stabs"></div>
+ <div id="spane"></div>
+ <p class="note" style="text-align:left;padding:8px 0">Changes apply instantly. No Save button.</p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="box"><h2 id="mt" style="font:600 20px Outfit;margin:0 0 6px"></h2><p id="mp" class="note" style="text-align:left;padding:0 0 10px"></p><div id="mb"></div><div class="act" id="ma"></div></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={phase:.62,min:600,lens:0,rings:{rise:true,high:false,ebb:false},
+ t3:[{t:'Draft 5 screenshot captions',d:true},{t:'Pick theme colours',d:false},{t:'Privacy policy outline',d:false}],
+ t5:[{t:'Reply to Arun',d:true},{t:'Book dentist',d:false},{t:'Gym 30 min',d:false},{t:'Read 10 pages',d:false},{t:'',d:false}],
+ pend:[{t:'Export journal to JSON',age:2},{t:'Compare icon sketches',age:2},{t:'Call bank about card',age:1},{t:'Plan Q1 habits',age:1},{t:'Clean desktop folder',age:0}],
+ off:0,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
+const RISE=6*60+13,SET=17*60+41;
+const periods=[[0,240,'Midnight','Still up, Ponni? Rest is part of the plan.'],[240,360,'Early Club','Welcome to the Early Club, Ponni.'],[360,660,'Morning','Good morning, Ponni.'],[660,900,'Noon','Good afternoon, Ponni.'],[900,1140,'Evening','Good evening, Ponni.'],[1140,1380,'Night','Good night, Ponni. Time to reflect.'],[1380,1440,'Midnight','Still up, Ponni? Rest is part of the plan.']];
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function moonSVG(p,r){const k=(1-Math.cos(2*Math.PI*p))/2,rx=r*Math.abs(Math.cos(2*Math.PI*p)),right=p<.5;
+ const o=right?1:0,t=right?(k>.5?1:0):(k>.5?0:1);
+ return `<circle r="${r}" fill="#8a9499" opacity=".55"/>`+(k<.02?'':`<path d="M0 ${-r} A${r} ${r} 0 0 ${o} 0 ${r} A${rx} ${r} 0 0 ${t} 0 ${-r}Z" fill="#f4efd6"/>`)}
+function moonName(p){const k=Math.round((1-Math.cos(2*Math.PI*p))/2*100);const n=p<.03||p>.97?'New moon':p<.22?'Waxing crescent':p<.28?'First quarter':p<.47?'Waxing gibbous':p<.53?'Full moon':p<.72?'Waning gibbous':p<.78?'Last quarter':'Waning crescent';return n+', '+k+'%'}
+function setTime(m){S.min=m;$('#scrub').value=m;const per=periods.find(x=>m>=x[0]&&m<x[1]);
+ $('#period').textContent=per[2]+' '+hm(m);$('#clock').textContent=hm(m);$('#greet').textContent=per[3];
+ const up=m>=RISE&&m<SET;let p;
+ if(up)p=(m-RISE)/(SET-RISE);else{const night=1440-(SET-RISE);p=((m-SET+1440)%1440)/night}
+ const x=(1-p)**2*10+2*(1-p)*p*260+p*p*510,y=(1-p)**2*112+2*(1-p)*p*(-50)+p*p*112;
+ $('#orb').innerHTML=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`+(up?`<circle r="10" fill="var(--coral)"/>`:moonSVG(S.phase,11))+'</g>';
+ $('#wxI').textContent=up?'☀ 27°':'☾ 22°';$('#lL').textContent=up?hm(RISE):hm(SET);$('#lR').textContent=up?hm(SET):hm(RISE);
+ const mode=!up?'evening':m<660?'morning':'day';if(document.body.className!==mode)document.body.className=mode;
+ $('#bAff').classList.toggle('due',m>=240&&m<660&&!S.rings.rise);$('#bChk').classList.toggle('due',m>=660&&m<1080&&!S.rings.high);$('#bRef').classList.toggle('due',m>=1080&&!S.rings.ebb)}
+function setPhase(){S.phase=+$('#phase').value;$('#moonTxt').textContent=moonName(S.phase);setTime(S.min)}
+const lenses=[['33 days left in 2026','Finish what you started. One clear task beats ten open ones.'],
+ ['Week 48 of 53 · 5 weeks left','5 weeks to set up the habits you want on 1 January.'],
+ ['9h 35m left today','The next hour is the one you can still shape.'],
+ ['91% of 2026 is behind you','Small steps stacked daily still move mountains.']];
+
+function lens(){const[l,m]=lenses[S.lens];$('#lens').textContent=l;$('#msg').textContent=m}
+
+function tier(list,el,sum,n){
+ $(el).innerHTML=list.map((x,i)=>`<div class="task ${x.d?'done':''}"><input type="checkbox" data-l="${n}" data-i="${i}" ${x.d?'checked':''} aria-label="Mark done"><input type="text" class="ti" data-e="${n}" data-i="${i}" value="${esc(x.t)}" placeholder="${n==='t3'?'Major task':'Small task'} ${i+1}" aria-label="${n==='t3'?'Major':'Small'} task ${i+1}"></div>`).join('');
+ sums()}
+function sums(){[['t3','#s3'],['t5','#s5']].forEach(([n,sum])=>{const list=S[n];
+ $(sum).textContent=`${list.filter(x=>x.d).length}/${list.filter(x=>x.t).length} done`})}
+function tasks(){tier(S.t3,'#l3','#s3','t3');tier(S.t5,'#l5','#s5','t5');$('#pc').textContent='('+S.pend.length+')'}
+document.addEventListener('input',e=>{const n=e.target.dataset.e;if(n){S[n][e.target.dataset.i].t=e.target.value;sums()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('ti')){const all=[...document.querySelectorAll('#t1,.ti')],i=all.indexOf(e.target);(all[i+1]||all[0]).focus()}});
+document.addEventListener('change',e=>{const l=e.target.dataset.l;if(l){S[l][e.target.dataset.i].d=e.target.checked;tasks()}
+ });
+
+const RD=[['rise','Rising','Morning affirmation','#f2b36b'],['high','High','Midday check-in','#4fc3c0'],['ebb','Ebb','Evening reflection','#7b8fe0']];
+function rings(){let s='';RD.forEach(([k,,, c],i)=>{const r=50-i*14,C=2*Math.PI*r;
+ s+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>`+
+ (S.rings[k]?`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="10"/>`:'')});
+ const n=Object.values(S.rings).filter(Boolean).length;
+ s+=`<text x="60" y="66" text-anchor="middle" font-family="Outfit" font-size="18" fill="var(--ink)">${n}/3</text>`;
+ $('#ringsvg').innerHTML=s;
+ ['rise','high','ebb'].forEach((k,i)=>$(['#bAff','#bChk','#bRef'][i]).classList.toggle('on',S.rings[k]));
+ if(S.ready)setTime(S.min);
+ $('#rl').innerHTML=RD.map(([k,n,d,c])=>`<button data-ring="${k}"><span class="dot" style="background:${S.rings[k]?c:'transparent'};border:2px solid ${c}"></span><span><b>${n}</b><br><span style="color:var(--soft)">${d}</span></span></button>`).join('');
+ grid()}
+const ringClick=e=>{const b=e.target.closest('[data-ring]');if(!b)return;const k=b.dataset.ring;
+ if(k==='rise')openAffirm();else if(k==='ebb')openReflect();else openCheck()};
+$('#rl').addEventListener('click',ringClick);$('.acts').addEventListener('click',ringClick);
+
+function modal(t,p,body,acts){$('#mt').textContent=t;$('#mp').textContent=p;$('#mb').innerHTML=body;$('#ma').innerHTML=acts.map((a,i)=>`<button data-a="${i}" class="${a.pri?'pri':''}">${esc(a.l)}</button>`).join('');
+ $('#ma').onclick=e=>{const b=e.target.closest('[data-a]');if(b){acts[b.dataset.a].f();$('#modal').classList.remove('open')}};$('#modal').classList.add('open');($('#mb textarea')||$('#ma button')).focus()}
+function openAffirm(){modal('Rising tide','Start the stack: one line for who you are today.',`<textarea id="ta">${esc(S.affirm)}</textarea>`,[{l:'Later',f:()=>{}},{l:'Save affirmation',pri:1,f:()=>{S.affirm=$('#ta').value;S.rings.rise=!!S.affirm.trim();rings()}}])}
+const FEEL=[['Energised','Hopeful','Excited','Proud'],['Calm','Content','Grateful','Relaxed'],['Anxious','Frustrated','Overwhelmed','Restless'],['Tired','Sad','Lonely','Flat']];
+const HEAR={Energised:'That energy is yours today.',Hopeful:'Hope is a good companion.',Excited:'That spark matters.',Proud:'You earned that feeling.',Calm:'Calm is worth noticing.',Content:'Enough can feel good.',Grateful:'Thank you for sharing that.',Relaxed:'Glad you have some ease today.',Anxious:'That sounds heavy. It makes sense to feel it.',Frustrated:'That is a real feeling, and it is okay.',Overwhelmed:'A lot is on you right now. That is hard.',Restless:'Something is stirring. That is okay.',Tired:'Being tired is honest. Thank you for noticing.',Sad:'Sadness deserves room too.',Lonely:'Feeling alone is hard. You were heard here.',Flat:'Some days are quiet inside. That is okay.'};
+function openCheck(){let pick=S.feel;
+ const chips=()=>FEEL.map(r=>`<div class="frow">${r.map(f=>`<button type="button" class="fchip" data-f="${f}" aria-pressed="${f===pick}">${f}</button>`).join('')}</div>`).join('');
+ modal('Check in','How are you feeling right now? There is no right answer.',`<div id="fc">${chips()}</div><textarea id="ta" placeholder="How is the day going so far? (optional)">${esc(S.feelNote)}</textarea><p id="heard" class="heard">${pick?esc(HEAR[pick]):''}</p>`,
+ [{l:'Later',f:()=>{}},{l:'Save check-in',pri:1,f:()=>{S.feel=pick;S.feelNote=$('#ta').value;S.rings.high=!!(pick||S.feelNote.trim());rings()}}]);
+ $('#fc').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;pick=b.dataset.f;$('#fc').innerHTML=chips();$('#heard').textContent=HEAR[pick]}}
+function openReflect(){modal('Ebb tide','Close the day. What went well, and what will you carry into tomorrow?',`<textarea id="ta">${esc(S.reflect)}</textarea>`,[{l:'Later',f:()=>{}},{l:'Save reflection',pri:1,f:()=>{S.reflect=$('#ta').value;S.rings.ebb=!!S.reflect.trim();rings()}}])}
+
+// weeks: Monday-start, today = Sun 29 Nov 2026
+const TODAY=new Date(2026,10,29),MON=new Date(2026,10,23);
+const sample=['Shipped the onboarding draft','Morning walk, no phone','Inbox to zero','Called mum','Fixed the time zone bug'];
+function info(d){const k=d.getDate()+d.getMonth()*31,seed=(k*7919)%100;return{feel:['Calm','Hopeful','Tired','Content','Overwhelmed'][k%5],n:seed<18?0:seed<45?1:seed<75?2:3,
+ aff:['I finish what I start.','Calm is my speed.','Small steps, every day.'][k%3],ref:['Good focus before lunch.','Too many meetings; protect mornings.','Proud of the walk.'][k%3],tasks:sample.slice(k%3,k%3+2+(seed%2))}}
+function iso(d){const t=new Date(d);t.setDate(t.getDate()+3-(t.getDay()+6)%7);const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7)}
+function grid(){let h='<span></span>'+['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('');
+ for(let w=-2;w<=2;w++){const st=new Date(MON);st.setDate(st.getDate()+(w+S.off)*7);
+  h+=`<div class="wk ${w+S.off===0?'cur':''}"><span class="wn cell">W${iso(st)}</span>`;
+  for(let i=0;i<7;i++){const d=new Date(st);d.setDate(d.getDate()+i);const lab=d.toDateString();let svg;
+   if(+d===+TODAY){const n=Object.values(S.rings).filter(Boolean).length;svg=`<polygon points="11,2 20,19 2,19" fill="var(--coral)" opacity="${.4+.2*n}"/>`}
+   else if(d>TODAY)svg=`<circle cx="11" cy="11" r="8" fill="none" stroke="var(--faint)" stroke-width="1.5"/>`;
+   else{const n=info(d).n;svg=n?`<circle cx="11" cy="11" r="9" fill="none" stroke="var(--sea)" stroke-width="1.5"/><circle cx="11" cy="11" r="${3+n*2}" fill="var(--sea)"/>`:`<circle cx="11" cy="11" r="2.5" fill="var(--faint)"/>`}
+   h+=`<span class="cell" tabindex="0" data-d="${+d}" aria-label="${lab}"><svg viewBox="0 0 22 22">${svg}</svg></span>`}
+  h+='</div>'}
+ $('#grid').innerHTML=h}
+$('#up').onclick=()=>{S.off--;grid()};$('#down').onclick=()=>{S.off++;grid()};
+const tip=$('#tip');
+function show(el){const d=new Date(+el.dataset.d),hide=$('#hide').checked,o=el.getBoundingClientRect();let h=`<b>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</b><br>`;
+ if(d>TODAY)h+='Ahead. Nothing planned yet.';
+ else{const i=+d===+TODAY?{n:Object.values(S.rings).filter(Boolean).length,feel:S.feel||'—',aff:S.affirm||'—',ref:S.reflect||'Not yet',tasks:[$('#t1').value,...S.t3.filter(x=>x.d).map(x=>x.t)]}:info(d);
+  h+=`Tide rings: ${i.n}/3<br>`+(hide?'<i>Journal hidden</i><br>':`Feeling: ${esc(i.feel)}<br>Affirmation: ${esc(i.aff)}<br>Reflection: ${esc(i.ref)}<br>`)+`Done: ${i.tasks.map(esc).join(', ')||'—'}`}
+ tip.innerHTML=h;tip.style.display='block';const L=Math.min(o.left,innerWidth-290);tip.style.left=Math.max(8,L)+'px';tip.style.top=(o.bottom+6)+'px'}
+$('#grid').addEventListener('mouseover',e=>{const c=e.target.closest('[data-d]');c?show(c):tip.style.display='none'});
+$('#grid').addEventListener('focusin',e=>{const c=e.target.closest('[data-d]');if(c)show(c)});
+$('#grid').addEventListener('mouseleave',()=>tip.style.display='none');$('#grid').addEventListener('focusout',()=>tip.style.display='none');
+
+// pending drawer
+function pend(){$('#plist').innerHTML=S.pend.map((p,i)=>{const left=3-p.age;return`<div class="pend"><div>${esc(p.t)}</div><small class="${left<=1?'soon':''}">${left<=1?'Leaves tomorrow':'Leaves in '+left+' days'}</small><div class="pick">${['1','3','5'].map(t=>`<button data-p="${i}" data-t="${t}" aria-label="Move to ${t}">${t}</button>`).join('')}</div></div>`}).join('')||'<p class="note">Nothing pending. A clean slate.</p>';tasks()}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=+b.dataset.p,t=b.dataset.t,task=S.pend[i];
+ const place=(list,slot)=>{const old=list[slot];list[slot]={t:task.t,d:false};S.pend.splice(i,1);if(old&&old.t&&!old.d)S.pend.push({t:old.t,age:0});pend()};
+ if(t==='1'){modal('Swap your 1?',`"${$('#t1').value}" will go back to Pending.`,'',[{l:'Cancel',f:()=>{}},{l:'Make it my 1',pri:1,f:()=>{const old=$('#t1').value;$('#t1').value=task.t;S.pend.splice(i,1);S.pend.push({t:old,age:0});pend()}}]);return}
+ const list=t==='3'?S.t3:S.t5,free=list.findIndex(x=>!x.t);
+ if(free>=0){place(list,free);return}
+ modal(`Your ${t} is full`,'Choose one to send back to Pending. Nothing is deleted.','',list.map((x,j)=>({l:x.t+(x.d?' (done)':''),f:()=>place(list,j)})).concat([{l:'Cancel',f:()=>{}}]))});
+
+// settings
+const tabs={General:[['Name','Ponni'],['Clock','24 hour'],['Week starts','Monday'],['Time lens','Days left in year']],
+ Appearance:[['Theme','Tide pool'],['Light / dark','Follow system'],['Font pair','Outfit + Inter'],['Density','Comfortable']],
+ Today:[['1-3-5 tiers','1, 3 and 5 on'],['Fresh start','Every day, pending kept 3 days'],['Reflection prompt','From 18:00'],['Affirmation prompt','First tab of the day']],
+ Widgets:[['Weather','Chennai, °C · sends city to Open-Meteo'],['Nature card','Moon, daylight, season'],['Tools','Notes, calculator, converters'],['Week view','On']],
+ 'Data & privacy':[['Storage','This device + Chrome Sync'],['Export','Download JSON'],['Hide journal in previews','Off'],['Privacy policy','Open']]};
+let cur='General';
+function setPane(){$('#stabs').innerHTML=Object.keys(tabs).map(k=>`<button role="tab" aria-selected="${k===cur}" data-tab="${k}">${k}</button>`).join('');
+ $('#spane').innerHTML=tabs[cur].map(([a,b])=>`<div class="row"><span>${a}</span><span style="color:var(--soft);text-align:right">${b}</span></div>`).join('')}
+$('#stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;setPane()}};
+
+const open=id=>{document.querySelectorAll('.drawer').forEach(d=>d.classList.toggle('open',d.id===id))};
+$('#openPend').onclick=()=>open('pend');$('#openTools').onclick=()=>open('tools');$('#openSet').onclick=()=>open('set');
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){open('');$('#modal').classList.remove('open')}});
+$('#lens').onclick=()=>{S.lens=(S.lens+1)%lenses.length;lens()};
+let live=true;const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+$('#scrub').oninput=e=>{live=false;setTime(+e.target.value)};$('#now').onclick=()=>{live=true;setTime(nowMin())};
+$('#phase').onchange=setPhase;setInterval(()=>{if(live)setTime(nowMin())},30000);
+$('#hide').onchange=()=>tip.style.display='none';
+
+S.min=nowMin();S.ready=1;setPane();pend();rings();lens();setPhase();
+}
+</script>
+</body>
+</html>
