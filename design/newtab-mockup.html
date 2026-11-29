@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day is Yours mockup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&family=Inter:wght@400;500;600&family=Lora:wght@400;600&family=Cormorant+Garamond:wght@300;600&family=Crimson+Pro:wght@300;400;600&family=UnifrakturMaguntia&family=EB+Garamond:wght@400;600&family=Playfair+Display:wght@400;600&family=Source+Serif+4:wght@400;600&family=DM+Serif+Display&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, tender, unhurried; a tide pool at different hours.
    IDEA: the page behaves like a tide chart pinned above a desk: today's water level, the moon, the week's marks.
@@ -13,11 +13,13 @@
    COLOUR and TYPE: deep sea teal, sea-foam, one coral accent; Outfit for numbers, Inter for words.
    LAYOUT: one centred column for focus, rings at right, week strip below, drawers slide from the edges. */
 :root{color-scheme:light dark;
- --bg1:light-dark(#e9eeec,#2f3b46);--bg2:light-dark(#f6f5f0,#232c35);--ink:light-dark(#2f3a3d,#e6e2d6);--soft:light-dark(#5f6a6d,#a9b3ba);--line:light-dark(#d2d9d6,#3f4c57);--card:light-dark(#ffffffb3,#34414dcc);--sea:light-dark(#4f6d6a,#8fb0a9);--on:light-dark(#ffffff,#1d252c);--faint:light-dark(#a9b4b0,#5b6a76);--coral:light-dark(#b8664d,#d39a72);}
+ --bg1:light-dark(#e2efee,#1f4157);--bg2:light-dark(#f2efe7,#153448);--ink:light-dark(#0d3b3f,#efe5d3);--soft:light-dark(#3f6b6d,#b6ab99);--line:light-dark(#c3dfdf,#2f5169);--card:light-dark(#ffffffb3,#22475ecc);--sea:light-dark(#006a71,#dfd0b8);--on:light-dark(#ffffff,#153448);--faint:light-dark(#9acbd0,#5f7a8c);--coral:light-dark(#2f8f90,#d39a72);--fd:'Lora',Georgia,serif;--fb:'Lora',Georgia,serif;--fw:400;}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .8s}
+input,textarea,select{font-family:inherit}
+.clock{font-variant-numeric:lining-nums tabular-nums}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;transition:background .8s}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .note{font-size:13px;color:var(--soft);text-align:center;padding:8px 16px;margin:0}
@@ -25,7 +27,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .mock input{width:min(260px,60vw);accent-color:var(--sea)}
 .mock select,.mock button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 8px;min-height:32px;font-size:13px}
 .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px 16px 4px}
-.acts button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 22px;min-height:46px;font:600 17px Outfit,sans-serif}
+.acts button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 22px;min-height:46px;font:600 17px var(--fd)}
 .acts button.due{border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 25%,transparent)}
 .acts button.on{background:var(--sea);color:var(--on);border-color:var(--sea)}
 .tk{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px}
@@ -44,9 +46,9 @@ main{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:grid;gr
 .hero{text-align:center}
 .one.flash{box-shadow:0 0 0 4px var(--coral);transition:box-shadow .3s}
 .arc{width:100%;aspect-ratio:520/130;display:block;margin:4px 0 -60px}
-.clock{font:200 clamp(64px,11vw,128px)/1 Outfit,sans-serif;letter-spacing:-.02em}
+.clock{font:var(--fw) clamp(64px,11vw,128px)/1 var(--fd);letter-spacing:-.02em}
 .greet{font-size:22px;margin:6px 0 2px}
-.lens{border:0;background:none;font:600 18px Outfit,sans-serif;color:var(--sea);padding:8px;border-bottom:2px dashed var(--line)}
+.lens{border:0;background:none;font:600 18px var(--fd);color:var(--sea);padding:8px;border-bottom:2px dashed var(--line)}
 .msg{color:var(--soft);margin:6px 0 22px;font-style:italic}
 .one{display:flex;gap:12px;align-items:center;max-width:600px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;text-align:left}
 .one label{font-size:13px;color:var(--soft);display:block}
@@ -59,12 +61,12 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .task{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:15px}
 .task.done span{text-decoration:line-through;color:var(--soft)}
 .task input[type=checkbox]{width:20px;height:20px;accent-color:var(--sea);flex:none}
-.ti{flex:1;border:0;border-bottom:1px solid transparent;background:none;color:var(--ink);font:15px Inter,sans-serif;padding:4px 0}
+.ti{flex:1;border:0;border-bottom:1px solid transparent;background:none;color:var(--ink);font:15px var(--fb);padding:4px 0}
 .ti:hover{border-bottom-color:var(--line)}.ti::placeholder{color:var(--faint)}
 .task.done .ti{text-decoration:line-through;color:var(--soft)}
 .side{display:flex;flex-direction:column;gap:16px;padding-top:24px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.panel h2{font:600 17px Outfit,sans-serif;margin:0 0 8px}
+.panel h2{font:600 17px var(--fd);margin:0 0 8px}
 .rings{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
 .rings svg{width:120px;height:120px}
 .rl button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 0;min-height:36px;font-size:14px}
@@ -79,40 +81,40 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .cell svg{width:22px;height:22px}
 .wn{display:grid;place-items:center;font-weight:600}
 .tip{position:fixed;z-index:9;max-width:280px;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--ink);pointer-events:none;display:none;text-align:left}
-.tip b{font-family:Outfit,sans-serif}
+.tip b{font-family:var(--fd)}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--soft);margin-top:8px}
 .legend span{display:flex;align-items:center;gap:4px}
 .foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;grid-column:1/-1}
 .drawer{position:fixed;top:0;bottom:0;width:min(380px,92vw);background:var(--bg2);border:1px solid var(--line);padding:20px;z-index:20;transition:transform .35s;overflow:auto}
 .drawer.left{left:0;transform:translateX(-105%)}.drawer.right{right:0;transform:translateX(105%)}
 .drawer.open{transform:none}
-.drawer h2{font:600 20px Outfit,sans-serif;margin:0 0 4px}
+.drawer h2{font:600 20px var(--fd);margin:0 0 4px}
 .x{float:right;border:0;background:none;font-size:22px;width:40px;height:40px}
 .pend{border-bottom:1px solid var(--line);padding:10px 0}
 .pend small{color:var(--soft)}.pend small.soon{color:var(--coral)}
 .pick{display:flex;gap:6px;margin-top:6px}
 .pick button{border:1px solid var(--line);background:none;border-radius:8px;min-width:44px;height:34px}
 .priv{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px}.priv .plead{font-size:15px;margin:4px 0 8px;font-weight:500}
-.priv h3{font:600 13px Outfit,sans-serif;color:var(--soft);margin:10px 0 2px}.priv ul{margin:0;padding-left:18px}.priv li{margin:3px 0}
+.priv h3{font:600 13px var(--fd);color:var(--soft);margin:10px 0 2px}.priv ul{margin:0;padding-left:18px}.priv li{margin:3px 0}
 .lochint{font-size:12px;color:var(--soft);margin:8px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .lochint button{border:0;background:none;color:var(--sea);text-decoration:underline;padding:0;font-size:12px}
 #locq{color:var(--coral)}
 .fld{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
 .fld small{display:block;color:var(--soft);font-size:12px;max-width:240px}
-.fld input[type=text],.fld input[type=time],.fld select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:15px Inter,sans-serif;min-height:36px;max-width:170px}
+.fld input[type=text],.fld input[type=time],.fld select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:15px var(--fb);min-height:36px;max-width:170px}
 .sw2{position:relative;width:44px;height:26px;flex:none}.sw2 input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer}
 .sw2 span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s;pointer-events:none}
 .sw2 span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw2 input:checked+span{background:var(--sea)}.sw2 input:checked+span::after{transform:translateX(18px)}
 .sw2 input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
 .segs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.segs button{border:0;background:none;padding:6px 12px;min-height:34px;font-size:14px}.segs button[aria-pressed=true]{background:var(--sea);color:var(--on)}
-.themes h3{font:600 14px Outfit,sans-serif;margin:14px 0 6px;color:var(--soft)}
+.themes h3{font:600 14px var(--fd);margin:14px 0 6px;color:var(--soft)}
 .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tcard{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:none;text-align:left}
 .tcard[aria-pressed=true]{border-color:var(--coral)}
 .tcard .pv{height:54px;display:flex;align-items:flex-end;gap:4px;padding:8px}
 .tcard .pv i{width:14px;height:14px;border-radius:50%}
-.tcard .pv b{font:200 18px Outfit,sans-serif;margin-right:auto}
+.tcard .pv b{font:200 18px var(--fd);margin-right:auto}
 .tcard span{display:block;font-size:12px;padding:5px 8px}
 .hack{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hack button,.dbtn{border:1px dashed var(--line);background:none;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
@@ -127,7 +129,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .modal.open{display:grid}
 .box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(440px,100%)}
 .frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}.fchip[aria-pressed=true]{background:var(--sea);color:var(--on);border-color:var(--sea)}.heard{min-height:22px;margin:8px 0 0;color:var(--sea);font-style:italic}
-.box textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px Inter;padding:10px}
+.box textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--fb);padding:10px}
 .box .act{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .box .act button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px}
 .box .act .pri{background:var(--sea);color:var(--on);border-color:var(--sea)}
@@ -236,7 +238,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
- <div class="box"><h2 id="mt" style="font:600 20px Outfit;margin:0 0 6px"></h2><p id="mp" class="note" style="text-align:left;padding:0 0 10px"></p><div id="mb"></div><div class="act" id="ma"></div></div>
+ <div class="box"><h2 id="mt" style="font:600 20px var(--fd);margin:0 0 6px"></h2><p id="mp" class="note" style="text-align:left;padding:0 0 10px"></p><div id="mb"></div><div class="act" id="ma"></div></div>
 </div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -249,7 +251,7 @@ const S={phase:.62,min:600,lens:0,rings:{rise:true,high:false,ebb:false},
  t3:[{t:'Draft 5 screenshot captions',d:true},{t:'Pick theme colours',d:false},{t:'Privacy policy outline',d:false}],
  t5:[{t:'Reply to Arun',d:true},{t:'Book dentist',d:false},{t:'Gym 30 min',d:false},{t:'Read 10 pages',d:false},{t:'',d:false}],
  pend:[{t:'Export journal to JSON',age:2},{t:'Compare icon sketches',age:2},{t:'Call bank about card',age:1},{t:'Plan Q1 habits',age:1},{t:'Clean desktop folder',age:0}],
- off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',weatherOn:false,syncOn:false,theme:'Sea salt',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
+ off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',weatherOn:false,syncOn:false,theme:'Lagoon',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
 const RISE=6*60+13,SET=17*60+41;
 const periods=[[0,240,'Midnight','Still up{n}? Rest is part of the plan.'],[240,360,'Early Club','Welcome to the Early Club{n}.'],[360,660,'Morning','Good morning{n}.'],[660,900,'Noon','Good afternoon{n}.'],[900,1140,'Evening','Good evening{n}.'],[1140,1380,'Night','Good night{n}. Time to reflect.'],[1380,1440,'Midnight','Still up{n}? Rest is part of the plan.']];
 const fmt=m=>{if(S.h24)return hm(m);const h=Math.floor(m/60)%24;return((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
@@ -291,7 +293,7 @@ function rings(){let s='';RD.forEach(([k,,, c],i)=>{const r=50-i*14,C=2*Math.PI*
  s+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>`+
  (S.rings[k]?`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="10"/>`:'')});
  const n=Object.values(S.rings).filter(Boolean).length;
- s+=`<text x="60" y="66" text-anchor="middle" font-family="Outfit" font-size="18" fill="var(--ink)">${n}/3</text>`;
+ s+=`<text x="60" y="66" text-anchor="middle" style="font-family:var(--fd)" font-size="18" fill="var(--ink)">${n}/3</text>`;
  $('#ringsvg').innerHTML=s;
  ['rise','high','ebb'].forEach((k,i)=>$(['#bAff','#bChk','#bRef'][i]).classList.toggle('on',S.rings[k]));
  if(S.ready)setTime(S.min);
@@ -354,15 +356,15 @@ $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
  modal(`Your ${t} is full`,'Choose one to send back to Pending. Nothing is deleted.','',list.map((x,j)=>({l:x.t+(x.d?' (done)':''),f:()=>place(list,j)})).concat([{l:'Cancel',f:()=>{}}]))});
 
 // settings
-const THEMES={'Sea salt':{l:1,pair:'Abyss slate',v:{bg1:'#e9eeec',bg2:'#f6f5f0',ink:'#2f3a3d',soft:'#5f6a6d',line:'#d2d9d6',card:'#ffffffb3',sea:'#4f6d6a',on:'#ffffff',faint:'#a9b4b0',coral:'#b8664d'}},
- 'Sandbar':{l:1,pair:'Driftwood',v:{bg1:'#ede4d3',bg2:'#f7f2e8',ink:'#3d3730',soft:'#6e655a',line:'#ddd1bc',card:'#ffffffb3',sea:'#56716f',on:'#ffffff',faint:'#bfb39e',coral:'#a95a40'}},
- 'Tidepool':{l:1,pair:'Night kelp',v:{bg1:'#e3e7ea',bg2:'#f3f4f2',ink:'#2c3440',soft:'#5e6772',line:'#cfd5da',card:'#ffffffb3',sea:'#445a73',on:'#ffffff',faint:'#aab3bc',coral:'#b56a52'}},
- 'Abyss slate':{l:0,pair:'Sea salt',v:{bg1:'#2f3b46',bg2:'#232c35',ink:'#e6e2d6',soft:'#a9b3ba',line:'#3f4c57',card:'#34414dcc',sea:'#8fb0a9',on:'#1d252c',faint:'#5b6a76',coral:'#d39a72'}},
- 'Driftwood':{l:0,pair:'Sandbar',v:{bg1:'#44444e',bg2:'#37353e',ink:'#d3dad9',soft:'#a9aeb0',line:'#57565f',card:'#44444ecc',sea:'#9fb3ae',on:'#2b2a30',faint:'#715a5a',coral:'#c79d92'}},
- 'Night kelp':{l:0,pair:'Tidepool',v:{bg1:'#2e3630',bg2:'#222823',ink:'#e4e0cf',soft:'#a7ae9f',line:'#3e4840',card:'#343d36cc',sea:'#a3b58f',on:'#1e231f',faint:'#5c6855',coral:'#d2a35f'}}};
+const THEMES={'Lagoon':{l:1,pair:'Abyss',src:'f2efe79acbd048a6a7006a71',f:["'Lora',Georgia,serif", "'Lora',Georgia,serif", 400],fl:'Serif',v:{bg1:'#e2efee',bg2:'#f2efe7',ink:'#0d3b3f',soft:'#3f6b6d',line:'#c3dfdf',card:'#ffffffb3',sea:'#006a71',on:'#ffffff',faint:'#9acbd0',coral:'#2f8f90'}},
+ 'Coral reef':{l:1,pair:'Sea grass',src:'91c6bc4b9da9f6f3c2e37434',f:["'Outfit',system-ui,sans-serif", "'Inter',system-ui,sans-serif", 200],fl:'Sans serif',v:{bg1:'#e3f1ec',bg2:'#fbf9e4',ink:'#1f3d42',soft:'#4d6a6e',line:'#c7e2db',card:'#ffffffb3',sea:'#357f8b',on:'#ffffff',faint:'#91c6bc',coral:'#c95f24'}},
+ 'Lavender tide':{l:1,pair:'Twilight harbour',src:'fff2e0c0c9eea2aadb898ac4',f:["'Crimson Pro',Georgia,serif", "'Crimson Pro',Georgia,serif", 300],fl:'Serif',v:{bg1:'#e9ebf8',bg2:'#fff2e0',ink:'#2c2d55',soft:'#5c5e8a',line:'#d3d8f2',card:'#ffffffb3',sea:'#6264aa',on:'#ffffff',faint:'#a2aadb',coral:'#b5704f'}},
+ 'Sea grass':{l:0,pair:'Coral reef',src:'bfcba85b8a7256776c464f41',f:["'UnifrakturMaguntia','Old English Text MT',serif", "'EB Garamond',Georgia,serif", 400],fl:'Gothic',v:{bg1:'#464f41',bg2:'#373f33',ink:'#eef0e4',soft:'#bfcba8',line:'#58624f',card:'#4f5a49cc',sea:'#bfcba8',on:'#2e352b',faint:'#6f8a66',coral:'#e0b46c'}},
+ 'Twilight harbour':{l:0,pair:'Lavender tide',src:'363062435585818fb4f5e8c7',f:["'Playfair Display',Georgia,serif", "'Source Serif 4',Georgia,serif", 400],fl:'Serif',v:{bg1:'#3c3768',bg2:'#2c2852',ink:'#f5e8c7',soft:'#b9bfd9',line:'#4c4c84',card:'#403c72cc',sea:'#a3aed0',on:'#2c2852',faint:'#6a72a3',coral:'#e8b88a'}},
+ 'Abyss':{l:0,pair:'Lagoon',src:'1534483c5b6f948979dfd0b8',f:["'DM Serif Display',Georgia,serif", "'Libre Baskerville',Georgia,serif", 400],fl:'Serif',v:{bg1:'#1f4157',bg2:'#153448',ink:'#efe5d3',soft:'#b6ab99',line:'#2f5169',card:'#22475ecc',sea:'#dfd0b8',on:'#153448',faint:'#5f7a8c',coral:'#d39a72'}}};
 function activeTheme(){const t=THEMES[S.theme];if(!S.follow)return S.theme;const want=S.up!==false;return t.l===+want?S.theme:t.pair}
 function applyTheme(){const name=activeTheme(),t=THEMES[name],b=document.body;b.className='';b.style.colorScheme=t.l?'light':'dark';
- Object.entries(t.v).forEach(([k,v])=>b.style.setProperty('--'+k,v));if(S.custom&&S.custom.base===name)Object.entries(S.custom.v).forEach(([k,v])=>b.style.setProperty('--'+k,v))}
+ Object.entries(t.v).forEach(([k,v])=>b.style.setProperty('--'+k,v));const f=THEMES[S.theme].f;b.style.setProperty('--fd',f[0]);b.style.setProperty('--fb',f[1]);b.style.setProperty('--fw',f[2]);if(S.custom&&S.custom.base===name)Object.entries(S.custom.v).forEach(([k,v])=>b.style.setProperty('--'+k,v))}
 const toast=msg=>{const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)};
 const sw=(id,on)=>`<label class="sw2"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></label>`;
 const segs=(id,opts,val)=>`<div class="segs" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`;
@@ -372,10 +374,10 @@ const tabs={
   fld('Clock',segs('sClock',[[1,'24 hour'],[0,'12 hour']],+S.h24))+
   fld('Week starts',segs('sWeek',[[0,'Monday'],[1,'Sunday']],+S.sun0))+
   fld('Time lens',`<select id="sLens">${lenses.map((l,i)=>`<option value="${i}" ${i===S.lens?'selected':''}>${['Days left in year','Weeks left','Hours left today','% of year'][i]}</option>`).join('')}</select>`,'Tap the countdown on the new tab to cycle.'),
- Appearance:()=>{const card=n=>{const v=THEMES[n].v;return`<button class="tcard" data-th="${n}" aria-pressed="${n===S.theme}"><div class="pv" style="background:linear-gradient(180deg,${v.bg1},${v.bg2});color:${v.ink}"><b>9:41</b><i style="background:${v.sea}"></i><i style="background:${v.coral}"></i></div><span style="background:${v.bg2};color:${v.ink}">${n}</span></button>`};
+ Appearance:()=>{const card=n=>{const v=THEMES[n].v;return`<button class="tcard" data-th="${n}" aria-pressed="${n===S.theme}"><div class="pv" style="background:linear-gradient(180deg,${v.bg1},${v.bg2});color:${v.ink}"><b style="font-family:${THEMES[n].f[0]};font-weight:${THEMES[n].f[2]}">9:41</b><i style="background:${v.sea}"></i><i style="background:${v.coral}"></i></div><span style="background:${v.bg2};color:${v.ink};font-family:${THEMES[n].f[1]}">${n} · ${THEMES[n].fl}</span></button>`};
   const L=Object.keys(THEMES).filter(n=>THEMES[n].l),D=Object.keys(THEMES).filter(n=>!THEMES[n].l);
   return`<div class="themes"><h3>Light</h3><div class="tgrid">${L.map(card).join('')}</div><h3>Dark</h3><div class="tgrid">${D.map(card).join('')}</div></div>`+
-  fld('Follow the sun',sw('sFollow',S.follow),`Switches to the paired ${THEMES[S.theme].l?'dark':'light'} theme (${THEMES[S.theme].pair}) between sunset and sunrise.`)+
+  fld('Follow the sun',sw('sFollow',S.follow),`Switches to the colours of ${THEMES[S.theme].pair} between sunset and sunrise. Your font style stays the same.`)+
   `<div class="hack"><button id="hackBtn">Hack the app</button>${S.custom?`<button id="hackReset">Reset to ${esc(S.custom.base)}</button>`:''}<small>${S.custom?'Custom edits are on top of '+esc(S.custom.base)+(S.follow?' (its paired theme stays as designed)':'')+'. Picking any theme removes them.':'For tinkerers: edit the colour variables behind your theme.'}</small></div>`},
  Today:()=>fld('Show the 3 major tasks',sw('sT3',!$('#d3').hidden))+fld('Show the 5 small tasks',sw('sT5',!$('#d5').hidden))+
   fld('Reflection reminder from',`<input type="time" id="sRef" value="${hm(S.refAt)}">`,'The Reflect button glows after this time.')+
