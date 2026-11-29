@@ -56,7 +56,7 @@ A slide-in panel where every control works inline and changes apply instantly, w
     |---|---|---|---|---|
     | Lagoon (default) | light | Serif | Lora / Lora | https://colorhunt.co/palette/f2efe79acbd048a6a7006a71 |
     | Coral reef | light | Sans serif | Outfit / Inter | https://colorhunt.co/palette/91c6bc4b9da9f6f3c2e37434 |
-    | Lavender tide | light | Serif | Crimson Pro / Crimson Pro | https://colorhunt.co/palette/fff2e0c0c9eea2aadb898ac4 |
+    | Lavender tide | light | Gothic | Gothic A1 / Gothic A1 | https://colorhunt.co/palette/fff2e0c0c9eea2aadb898ac4 |
     | Sea grass | dark | Gothic (Franklin Gothic style) | Libre Franklin / Libre Franklin | https://colorhunt.co/palette/bfcba85b8a7256776c464f41 |
     | Twilight harbour | dark | Serif | Playfair Display / Source Serif 4 | https://colorhunt.co/palette/363062435585818fb4f5e8c7 |
     | Abyss | dark | Sans serif | DM Sans / DM Sans | https://colorhunt.co/palette/1534483c5b6f948979dfd0b8 |
