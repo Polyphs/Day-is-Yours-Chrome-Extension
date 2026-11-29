@@ -52,7 +52,7 @@ These are the design direction and a clickable mockup for the Chrome Web Store l
 ### Reports (`reports-mockup.html`)
 - **Range:** switch between 4 weeks, 12 weeks and the year.
 - **Summary:** stacked days, % of days the 1 was finished, the longest stack (2 missed days allowed), and tasks pruned this week.
-- **Kelp forest:** one frond per month, with one leaf per stacked day (all 3 rings done).
+- **Kelp forest:** one frond per month. A full day (3 of 3 rings) grows a blade, a 2-ring day grows a float (pneumatocyst), and a 1-ring day adds a holdfast root. Quiet days take nothing away.
 - **Year in marks:** a 53 x 7 grid with the same shapes as the week view. Hover or keyboard focus shows the day's details.
 - **Tasks:** done, carried and pruned per week, with a kind nudge about pruned tasks.
 - **Feelings:** a 2 x 2 grid of energy against pleasantness, with counts for each feeling word and no judgement.

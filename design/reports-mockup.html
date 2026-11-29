@@ -16,7 +16,7 @@
  --ink:light-dark(#0c2f38,#e4f2ef);--soft:light-dark(#4f6f74,#9fbfbd);
  --line:light-dark(#b8d6d2,#1f4b55);--card:light-dark(#ffffffcc,#0f3540cc);
  --sea:light-dark(#0f6e78,#4fc3c0);--coral:#ef7a5d;--faint:light-dark(#9cb9b6,#3c6870);
- --rise:#f2b36b;--high:#4fc3c0;--ebb:#7b8fe0;--kelp:light-dark(#3f8f5a,#6cc28a);--sand:light-dark(#e8dcc0,#2b3a33)}
+ --rise:#f2b36b;--high:#4fc3c0;--ebb:#7b8fe0;--kelp:light-dark(#3f8f5a,#6cc28a);--float:light-dark(#c9a54a,#e2c26a);--sand:light-dark(#e8dcc0,#2b3a33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -91,8 +91,14 @@ h1{font:600 clamp(30px,4vw,44px)/1.05 Outfit,sans-serif;margin:0;text-wrap:balan
 
 <section class="card">
  <h2>The kelp forest</h2>
- <p class="lead">One frond per month, one leaf per stacked day. Taller fronds mean steadier months.</p>
- <div class="fig" id="kelp" role="img" aria-label="Kelp forest: stacked days per month"></div>
+ <p class="lead">One frond per month. Every effort counts: full days grow blades, partial days grow floats, and even one ring roots the holdfast.</p>
+ <div class="fig" id="kelp" role="img" aria-label="Kelp forest: stacked and partial days per month"></div>
+ <div class="legend">
+  <span><svg width="18" height="14"><path d="M2 9 q5 -6 12 -3 q-6 5 -12 3Z" fill="var(--kelp)"/></svg>Blade: 3 of 3 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="var(--float)" stroke="var(--kelp)"/></svg>Float: 2 of 3 rings</span>
+  <span><svg width="18" height="14"><path d="M9 3 q-4 4 -7 8 M9 3 q0 5 0 9 M9 3 q4 4 7 8" stroke="var(--kelp)" stroke-width="1.6" fill="none"/></svg>Holdfast root: 1 ring</span>
+  <span>Quiet days: nothing lost</span>
+ </div>
 </section>
 
 <section class="card">
@@ -166,16 +172,18 @@ function kpis(){const w=windowDays(),st=w.filter(x=>x.n===3).length,one=Math.rou
  const pr=w.slice(-7).reduce((a,x)=>a+x.pruned,0);
  $('#kpis').innerHTML=[[st,'stacked days in range'],[one+'%','days you finished your 1'],[best,'longest stack (2 missed days allowed)'],[pr,'tasks pruned this week']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}
 
-function kelp(){const el=$('#kelp');const draw=()=>{const W=el.clientWidth,H=el.clientHeight,base=H-28,colW=W/12;
+function kelp(){const el=$('#kelp');const draw=()=>{const W=el.clientWidth,H=el.clientHeight,base=H-42,colW=W/12;
  const months=['J','F','M','A','M','J','J','A','S','O','N','D'];let s=`<defs><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)" stop-opacity=".05"/><stop offset="1" stop-color="var(--sea)" stop-opacity=".22"/></linearGradient></defs><rect width="${W}" height="${base}" fill="url(#wat)" rx="12"/><path d="M0 ${base} Q ${W/4} ${base-8} ${W/2} ${base} T ${W} ${base} V ${H} H 0Z" fill="var(--sand)"/>`;
  const max=31;
- for(let m=0;m<12;m++){const md=days.filter(x=>x.d.getMonth()===m&&x.past),stk=md.filter(x=>x.n===3),cx=colW*m+colW/2,h=(base-24)*(stk.length/max),top=base-h;
-  s+=`<path d="M${cx} ${base} C ${cx-6} ${base-h*.35}, ${cx+6} ${base-h*.7}, ${cx} ${top}" stroke="var(--kelp)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  stk.forEach((x,i)=>{const t=(i+1)/(stk.length+1),y=base-h*t,side=i%2?1:-1,len=Math.min(colW*.42,22);
-   s+=`<path class="leaf" style="animation-delay:${-(i*.4)}s" d="M${cx} ${y} q ${side*len*.5} ${-len*.45} ${side*len} ${-len*.15} q ${-side*len*.45} ${len*.35} ${-side*len} ${len*.15}Z" fill="var(--kelp)" opacity="${.55+.45*t}"/>`});
+ for(let m=0;m<12;m++){const md=days.filter(x=>x.d.getMonth()===m&&x.past),grow=md.filter(x=>x.n>=2),stk=md.filter(x=>x.n===3),one=md.filter(x=>x.n===1).length,cx=colW*m+colW/2,h=(base-24)*(grow.length/max),top=base-h;
+  for(let j=0;j<Math.min(one,14);j++){const a=(j/13)*Math.PI,len=10+(j%4)*3;s+=`<path d="M${cx} ${base-2} q ${Math.cos(a)*len*.6} 5 ${Math.cos(a)*len} ${9+Math.sin(a)*5}" stroke="var(--kelp)" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}
+  if(grow.length)s+=`<path d="M${cx} ${base} C ${cx-6} ${base-h*.35}, ${cx+6} ${base-h*.7}, ${cx} ${top}" stroke="var(--kelp)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  grow.forEach((x,i)=>{const t=(i+1)/(grow.length+1),y=base-h*t,side=i%2?1:-1,len=Math.min(colW*.42,22);
+   if(x.n===3)s+=`<path class="leaf" style="animation-delay:${-(i*.4)}s" d="M${cx} ${y} q ${side*len*.5} ${-len*.45} ${side*len} ${-len*.15} q ${-side*len*.45} ${len*.35} ${-side*len} ${len*.15}Z" fill="var(--kelp)" opacity="${.55+.45*t}"/>`;
+   else s+=`<circle cx="${cx+side*5}" cy="${y}" r="3.6" fill="var(--float)" stroke="var(--kelp)" stroke-width="1"/>`});
   s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--soft)">${W<520?months[m]:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]}</text>`;
-  if(stk.length&&W>=520)s+=`<text x="${cx}" y="${top-8}" text-anchor="middle" font-size="12" font-family="Outfit" fill="var(--ink)">${stk.length}</text>`;
-  s+=`<rect x="${cx-colW/2}" y="0" width="${colW}" height="${H}" fill="transparent" data-m="${m}" data-k="${stk.length}" data-t="${md.length}"/>`}
+  if(grow.length&&W>=520)s+=`<text x="${cx}" y="${top-8}" text-anchor="middle" font-size="12" font-family="Outfit" fill="var(--ink)">${grow.length}</text>`;
+  s+=`<rect x="${cx-colW/2}" y="0" width="${colW}" height="${H}" fill="transparent" data-m="${m}" data-k="${stk.length}" data-f="${grow.length-stk.length}" data-o="${one}" data-t="${md.length}"/>`}
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`};
  const ro=new ResizeObserver(draw);ro.observe(el)}
 
@@ -227,7 +235,7 @@ $('#ygrid').addEventListener('mouseleave',hide);$('#ygrid').addEventListener('fo
 const barTip=el=>{const[d,c,p,k,m]=el.dataset.b.split(',').map(Number),dt=new Date(k);show(el,`<b>${m?dt.toLocaleDateString('en-GB',{month:'long'}):'Week of '+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b><br>Done ${d} · Carried ${c} · Pruned ${p}`)};
 $('#bars').addEventListener('mouseover',e=>{const b=e.target.closest('.bar');b?barTip(b):hide()});$('#bars').addEventListener('focusin',e=>{const b=e.target.closest('.bar');if(b)barTip(b)});
 $('#bars').addEventListener('mouseleave',hide);$('#bars').addEventListener('focusout',hide);
-$('#kelp').addEventListener('mousemove',e=>{const r=e.target.closest('[data-m]');if(!r)return hide();const m=+r.dataset.m;show(r,`<b>${new Date(2026,m,1).toLocaleDateString('en-GB',{month:'long'})}</b><br>${r.dataset.k} stacked of ${r.dataset.t} days`)});
+$('#kelp').addEventListener('mousemove',e=>{const r=e.target.closest('[data-m]');if(!r)return hide();const m=+r.dataset.m;show(r,`<b>${new Date(2026,m,1).toLocaleDateString('en-GB',{month:'long'})}</b><br>${r.dataset.k} blades (full days)<br>${r.dataset.f} floats (2 rings)<br>${r.dataset.o} holdfast roots (1 ring)<br>of ${r.dataset.t} days`)});
 $('#kelp').addEventListener('mouseleave',hide);
 
 function all(){kpis();tasks();feelings();rituals();when()}
