@@ -1,4 +1,4 @@
-// Day is Yours: the new tab.
+// Day Compass: the new tab.
 "use strict";
 
 const UI = { weekOff: 0, lens: 0, lastKey: null, sun: null };

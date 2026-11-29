@@ -1,4 +1,4 @@
-// Day is Yours: shared core used by the new tab and Reports.
+// Day Compass: shared core used by the new tab and Reports.
 // Storage, dates in the chosen time zone, offline sun and moon, themes and the daily rollover.
 "use strict";
 

@@ -1,4 +1,4 @@
-// Day is Yours: Settings panel. Every control applies instantly; there is no Save button.
+// Day Compass: Settings panel. Every control applies instantly; there is no Save button.
 "use strict";
 
 let settingsTab = "General";
@@ -147,10 +147,10 @@ function openHack() {
 }
 
 function exportJSON() {
-  const data = { app: "Day is Yours", version: 2, exportedAt: new Date().toISOString(), settings: DB.settings, today: DB.today, pending: DB.pending, days: DB.days, notes: DB.notes };
+  const data = { app: "Day Compass", version: 2, exportedAt: new Date().toISOString(), settings: DB.settings, today: DB.today, pending: DB.pending, days: DB.days, notes: DB.notes };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const a = document.createElement("a");
-  a.href = url; a.download = `day-is-yours-backup-${DB.today.date}.json`;
+  a.href = url; a.download = `day-compass-backup-${DB.today.date}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast("Backup downloaded");

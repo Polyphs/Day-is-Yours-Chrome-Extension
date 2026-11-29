@@ -1,4 +1,4 @@
-# Day is Yours
+# Day Compass: Planner & Journal
 
 Make every day count toward what matters.
 
@@ -48,3 +48,7 @@ On first run, version 2 moves your existing tasks, the Affirmation and Reflectio
 - `js/cities.js`: the bundled city list
 - `css/app.css`, `css/fonts.css`, `fonts/`: styles and bundled fonts
 - `design/`: the approved mockups and design notes
+
+## Icon
+
+The compass icon's sources are in `design/icon/`: `icon.svg` (used for the 48 and 128 px icons, 96 px artwork with transparent padding as the Chrome Web Store asks) and `icon-16.svg`, a simplified version for the toolbar. Two alternative concepts are in `design/icon/alternatives/`.

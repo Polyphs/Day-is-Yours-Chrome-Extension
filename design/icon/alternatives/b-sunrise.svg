@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Concept B: sunrise compass. A day rising behind the needle. -->
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="40"/></clipPath></defs>
+  <circle cx="64" cy="66.5" r="48" fill="#0c2c55" opacity=".22"/>
+  <circle cx="64" cy="64" r="48" fill="#0c2c55"/>
+  <g clip-path="url(#c)">
+    <rect x="0" y="0" width="128" height="128" fill="#629fad"/>
+    <circle cx="64" cy="76" r="22" fill="#ededce"/>
+    <rect x="0" y="76" width="128" height="60" fill="#296374"/>
+    <rect x="30" y="84" width="68" height="5" rx="2.5" fill="#629fad"/>
+    <rect x="40" y="94" width="48" height="5" rx="2.5" fill="#629fad"/>
+  </g>
+  <path d="M64 22 L74 56 L64 50 L54 56 Z" fill="#0c2c55" stroke="#0c2c55" stroke-width="2" stroke-linejoin="round"/>
+</svg>

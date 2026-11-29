@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Day Compass icon, 128x128 canvas, 96x96 artwork centred with transparent padding -->
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b4a78"/>
+      <stop offset="1" stop-color="#0c2c55"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f6e4"/>
+      <stop offset="1" stop-color="#dcdcb8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="66.5" r="48" fill="#0c2c55" opacity=".22"/>
+  <circle cx="64" cy="64" r="48" fill="url(#bezel)"/>
+  <circle cx="64" cy="64" r="39" fill="url(#face)"/>
+  <g fill="#629fad">
+    <rect x="61" y="29" width="6" height="9" rx="3"/>
+    <rect x="61" y="90" width="6" height="9" rx="3"/>
+    <rect x="29" y="61" width="9" height="6" rx="3"/>
+    <rect x="90" y="61" width="9" height="6" rx="3"/>
+  </g>
+  <g transform="rotate(40 64 64)">
+    <path d="M64 30 L76 64 L52 64 Z" fill="#ededce" stroke="#ededce" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M52 64 L76 64 L64 98 Z" fill="#629fad" stroke="#629fad" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M64 30 L64 64 L52 64 Z" fill="#fffff2" opacity=".55"/>
+    <path d="M64 64 L64 98 L52 64 Z" fill="#296374" opacity=".55"/>
+  </g>
+  <circle cx="64" cy="64" r="7" fill="#0c2c55"/>
+  <circle cx="64" cy="64" r="3.2" fill="#ededce"/>
+</svg>

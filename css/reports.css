@@ -1,4 +1,4 @@
-/* Day is Yours: Reports. Colours come from the active theme (js/core.js). */
+/* Day Compass: Reports. Colours come from the active theme (js/core.js). */
 :root{color-scheme:light;
  --bg1:#e2efee;--bg2:#f2efe7;--ink:#0d3b3f;--soft:#3f6b6d;--line:#c3dfdf;--card:#ffffffb3;--sea:#006a71;--on:#ffffff;--faint:#9acbd0;--coral:#2f8f90;--fd:'Lora',Georgia,serif;--fb:'Lora',Georgia,serif;--fw:400;
  --rise:#d7a86e;--high:#7fa39c;--ebb:#8e9cc0;--kelp:light-dark(#5d7f5a,#9ab58a);--float:light-dark(#b8964e,#d8bf7e);--sand:light-dark(#e6dcc8,#3a3f3a)}

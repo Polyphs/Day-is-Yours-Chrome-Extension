@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Concept C: compass rose star on a teal tile -->
+  <rect x="16" y="18.5" width="96" height="96" rx="26" fill="#0c2c55" opacity=".22"/>
+  <rect x="16" y="16" width="96" height="96" rx="26" fill="#296374"/>
+  <g transform="rotate(45 64 64)">
+    <path d="M64 38 L69 59 L64 64 Z M64 90 L59 69 L64 64 Z M38 64 L59 59 L64 64 Z M90 64 L69 69 L64 64 Z" fill="#4d8794"/>
+    <path d="M64 38 L59 59 L64 64 Z M64 90 L69 69 L64 64 Z M38 64 L59 69 L64 64 Z M90 64 L69 59 L64 64 Z" fill="#7fb4bf"/>
+  </g>
+  <path d="M28 64 L56 56 L64 64 Z M100 64 L72 72 L64 64 Z" fill="#629fad"/>
+  <path d="M28 64 L56 72 L64 64 Z M100 64 L72 56 L64 64 Z" fill="#a9cdd4"/>
+  <path d="M64 26 L55 56 L64 64 Z" fill="#ededce"/>
+  <path d="M64 26 L73 56 L64 64 Z" fill="#d2d2ad"/>
+  <path d="M64 102 L55 72 L64 64 Z" fill="#1b4a78"/>
+  <path d="M64 102 L73 72 L64 64 Z" fill="#0c2c55"/>
+  <circle cx="64" cy="64" r="5" fill="#ededce"/>
+</svg>

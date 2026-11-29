@@ -1,4 +1,4 @@
-/* Day is Yours: new tab styles. Colours come from the active theme (see THEMES in js/core.js). */
+/* Day Compass: new tab styles. Colours come from the active theme (see THEMES in js/core.js). */
 :root{color-scheme:light;
  --bg1:#e2efee;--bg2:#f2efe7;--ink:#0d3b3f;--soft:#3f6b6d;--line:#c3dfdf;--card:#ffffffb3;--sea:#006a71;--on:#ffffff;--faint:#9acbd0;--coral:#2f8f90;
  --fd:'Lora',Georgia,serif;--fb:'Lora',Georgia,serif;--fw:400}
