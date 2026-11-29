@@ -316,8 +316,9 @@ function openReflect(){modal('Ebb tide','Close the day. What went well, and what
 // weeks: Monday-start, today = Sun 29 Nov 2026
 const TODAY=new Date(2026,10,29),MON=new Date(2026,10,23);
 const sample=['Shipped the onboarding draft','Morning walk, no phone','Inbox to zero','Called mum','Fixed the time zone bug'];
-function info(d){const k=d.getDate()+d.getMonth()*31,seed=(k*7919)%100;return{feel:['Calm','Hopeful','Tired','Content','Overwhelmed'][k%5],n:seed<18?0:seed<45?1:seed<75?2:3,
- aff:['I finish what I start.','Calm is my speed.','Small steps, every day.'][k%3],ref:['Good focus before lunch.','Too many meetings; protect mornings.','Proud of the walk.'][k%3],tasks:sample.slice(k%3,k%3+2+(seed%2))}}
+function info(d){const k=d.getDate()+d.getMonth()*31,seed=(k*7919)%100,n=seed<18?0:seed<45?1:seed<75?2:3,has=[[0,1,2],[1,2,0],[2,0,1]][k%3].slice(0,n);
+ return{n,aff:has.includes(0)?['I finish what I start.','Calm is my speed.','Small steps, every day.'][k%3]:null,feel:has.includes(1)?['Calm','Hopeful','Tired','Content','Overwhelmed'][k%5]:null,
+ ref:has.includes(2)?['Good focus before lunch.','Too many meetings; protect mornings.','Proud of the walk.'][k%3]:null,tasks:sample.slice(k%3,k%3+(n?2:seed%2)+(seed%2))}}
 function iso(d){const t=new Date(d);t.setDate(t.getDate()+3-(t.getDay()+6)%7);const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7)}
 function grid(){let h='<span></span>'+(S.sun0?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S']).map(x=>`<span>${x}</span>`).join('');
  for(let w=-2;w<=2;w++){const st=new Date(MON);st.setDate(st.getDate()+(w+S.off)*7+(S.sun0?(TODAY.getDay()===0?6:-1):0));
@@ -333,8 +334,11 @@ $('#up').onclick=()=>{S.off--;grid()};$('#down').onclick=()=>{S.off++;grid()};
 const tip=$('#tip');
 function show(el){const d=new Date(+el.dataset.d),hide=$('#hide').checked,o=el.getBoundingClientRect();let h=`<b>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</b><br>`;
  if(d>TODAY)h+='Ahead. Nothing planned yet.';
- else{const i=+d===+TODAY?{n:Object.values(S.rings).filter(Boolean).length,feel:S.feel||'—',aff:S.affirm||'—',ref:S.reflect||'Not yet',tasks:[$('#t1').value,...S.t3.filter(x=>x.d).map(x=>x.t)]}:info(d);
-  h+=`Tide rings: ${i.n}/3<br>`+(hide?'<i>Journal hidden</i><br>':`Feeling: ${esc(i.feel)}<br>Affirmation: ${esc(i.aff)}<br>Reflection: ${esc(i.ref)}<br>`)+`Done: ${i.tasks.map(esc).join(', ')||'—'}`}
+ else{const i=+d===+TODAY?{n:Object.values(S.rings).filter(Boolean).length,feel:S.rings.high?(S.feel||'(note only)'):null,aff:S.rings.rise?S.affirm:null,ref:S.rings.ebb?S.reflect:null,tasks:[...($('#c1').checked?[$('#t1').value]:[]),...S.t3.filter(x=>x.d).map(x=>x.t),...S.t5.filter(x=>x.d).map(x=>x.t)]}:info(d);
+  const parts=[i.aff&&'Affirm',i.feel&&'Check-in',i.ref&&'Reflect'].filter(Boolean);
+  h+=i.n?`Tide rings: ${i.n}/3 (${parts.join(', ')})<br>`:'A quiet day: no affirmation, check-in or reflection.<br>';
+  if(hide&&i.n)h+='<i>Journal hidden</i><br>';else{if(i.aff)h+=`Affirmation: ${esc(i.aff)}<br>`;if(i.feel)h+=`Feeling: ${esc(i.feel)}<br>`;if(i.ref)h+=`Reflection: ${esc(i.ref)}<br>`}
+  h+=i.tasks.length?`Done: ${i.tasks.map(esc).join(', ')}`:(i.n?'':"Nothing recorded, and that's okay.")}
  tip.innerHTML=h;tip.style.display='block';const L=Math.min(o.left,innerWidth-290);tip.style.left=Math.max(8,L)+'px';tip.style.top=(o.bottom+6)+'px'}
 $('#grid').addEventListener('mouseover',e=>{const c=e.target.closest('[data-d]');c?show(c):tip.style.display='none'});
 $('#grid').addEventListener('focusin',e=>{const c=e.target.closest('[data-d]');if(c)show(c)});

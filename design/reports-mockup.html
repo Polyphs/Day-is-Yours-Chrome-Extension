@@ -178,7 +178,7 @@ const days=[];for(let d=new Date(Y0);d<=new Date(2026,11,31);d.setDate(d.getDate
  const steady=.42+.4*(m/10)-(m===7?.15:0);const good=rnd()<steady;const r=()=>rnd()<(good?.93:.3);
  const rings=past?[r(),r(),r()]:[false,false,false];const q=Object.keys(FEEL)[Math.floor(rnd()*4*(rnd()<.6?.5:1))];
  const done=past?Math.floor(rnd()*7)+(rings.filter(Boolean).length):0;
- days.push({d:dd,past,rings,n:rings.filter(Boolean).length,quad:q,feel:FEEL[q][Math.floor(rnd()*3)],aff:AFF[Math.floor(rnd()*4)],ref:REF[Math.floor(rnd()*4)],done,carried:past?Math.floor(rnd()*3):0,pruned:past&&rnd()<.35?1+Math.floor(rnd()*2):0,
+ days.push({d:dd,past,rings,n:rings.filter(Boolean).length,quad:q,feel:(f=>rings[1]?f:null)(FEEL[q][Math.floor(rnd()*3)]),aff:(a=>rings[0]?a:null)(AFF[Math.floor(rnd()*4)]),ref:(r=>rings[2]?r:null)(REF[Math.floor(rnd()*4)]),done,carried:past?Math.floor(rnd()*3):0,pruned:past&&rnd()<.35?1+Math.floor(rnd()*2):0,
   per:Math.floor(rnd()*6),one:past&&rnd()<.78})}
 const isToday=x=>+x.d===+TODAY;
 let range=12;
@@ -241,12 +241,12 @@ function tasks(){const w=windowDays(),g=new Map();w.forEach(x=>{const k=weekKey(
  $('#tlead').textContent=`${rate}% of the tasks you wrote got done. ${T.p} faded away after 3 days.`;
  const lw=arr[arr.length-1];$('#nudge').textContent=lw.p?`${lw.p} tasks faded this week. Maybe they weren't yours to carry. Try writing only what truly matters tomorrow.`:'Nothing faded this week. You wrote what mattered.'}
 
-function feelings(){const w=windowDays(),c={pe:0,pc:0,ue:0,uc:0},words={};w.forEach(x=>{c[x.quad]++;words[x.feel]=(words[x.feel]||0)+1});
+function feelings(){const w=windowDays().filter(x=>x.feel),c={pe:0,pc:0,ue:0,uc:0},words={};w.forEach(x=>{c[x.quad]++;words[x.feel]=(words[x.feel]||0)+1});
  const tot=w.length,top=Object.entries(words).sort((a,b)=>b[1]-a[1])[0];
  const col={pe:'var(--rise)',pc:'var(--high)',ue:'var(--coral)',uc:'var(--ebb)'},lab={pe:'Bright and energised',pc:'Calm and content',ue:'Tense or stretched',uc:'Low and tired'};
  const cell=k=>{const p=Math.round(100*c[k]/tot),ws=FEEL[k].map(f=>`${f} ${words[f]||0}`).join(' · ');return`<div class="q" style="background:color-mix(in srgb,${col[k]} ${12+p*.6}%,transparent)"><small>${lab[k]}</small><b>${p}%</b><span class="w">${ws}</span></div>`};
  $('#quad').innerHTML=`<div class="axis ax-y">Energy: low ↔ high</div>${cell('ue')}${cell('pe')}${cell('uc')}${cell('pc')}<span></span><div class="axis ax-x">Unpleasant ↔ pleasant</div>`;
- $('#flead').textContent=`Your most-named feeling was ${top[0].toLowerCase()} (${top[1]} days). All feelings are welcome here.`}
+ $('#flead').textContent=`From ${tot} check-ins. Your most-named feeling was ${top[0].toLowerCase()} (${top[1]} days). All feelings are welcome here.`}
 
 function rituals(){const w=windowDays(),n=w.length;const R=[['Affirm',0,'var(--rise)'],['Check in',1,'var(--high)'],['Reflect',2,'var(--ebb)']];
  const g=new Map();w.forEach(x=>{const k=weekKey(x.d);const o=g.get(k)||[0,0,0,0];x.rings.forEach((v,i)=>o[i]+=v);o[3]++;g.set(k,o)});const wk=[...g.values()].slice(-12);
@@ -260,8 +260,12 @@ function when(){const w=windowDays(),P=['Early Club','Morning','Noon','Evening',
 
 const tip=$('#tip');function show(el,h){tip.innerHTML=h;tip.style.display='block';const o=el.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(o.left,innerWidth-290))+'px';tip.style.top=(o.bottom+8)+'px'}
 function hide(){tip.style.display='none'}
+function dayBody(n,aff,feel,ref,done){const parts=[aff&&'Affirm',feel&&'Check-in',ref&&'Reflect'].filter(Boolean);
+ let h=n?`Tide rings: ${n}/3 (${parts.join(', ')})<br>`:'A quiet day: no affirmation, check-in or reflection.<br>';
+ if(aff)h+=`Affirmation: ${esc(aff)}<br>`;if(feel)h+=`Feeling: ${esc(feel)}<br>`;if(ref)h+=`Reflection: ${esc(ref)}<br>`;
+ return h+(done?`Done: ${done}`:(n?'':"Nothing recorded, and that's okay."))}
 function dayTip(el){const x=days[+el.dataset.i];let h=`<b>${x.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</b><br>`;
- h+=x.past?`Tide rings: ${x.n}/3<br>Feeling: ${esc(x.feel)}<br>Affirmation: ${esc(x.aff)}<br>Reflection: ${esc(x.ref)}<br>Done: ${x.done} tasks (${esc(TASKS[x.done%7])}…)`:'Ahead. Nothing yet.';show(el,h)}
+ h+=x.past?dayBody(x.n,x.aff,x.feel,x.ref,x.done?`${x.done} tasks (${esc(TASKS[x.done%7])}…)`:''):'Ahead. Nothing yet.';show(el,h)}
 $('#ygrid').addEventListener('mouseover',e=>{const c=e.target.closest('[data-i]');c?dayTip(c):hide()});$('#ygrid').addEventListener('focusin',e=>{const c=e.target.closest('[data-i]');if(c)dayTip(c)});
 $('#ygrid').addEventListener('mouseleave',hide);$('#ygrid').addEventListener('focusout',hide);
 const barTip=el=>{const[d,c,p,k,m]=el.dataset.b.split(',').map(Number),dt=new Date(k);show(el,`<b>${m?dt.toLocaleDateString('en-GB',{month:'long'}):'Week of '+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b><br>Done ${d} · Carried ${c} · Pruned ${p}`)};
