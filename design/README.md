@@ -57,14 +57,14 @@ A slide-in panel where every control works inline and changes apply instantly, w
     | Lagoon (default) | light | Serif | Lora / Lora | https://colorhunt.co/palette/f2efe79acbd048a6a7006a71 |
     | Coral reef | light | Sans serif | Outfit / Inter | https://colorhunt.co/palette/91c6bc4b9da9f6f3c2e37434 |
     | Lavender tide | light | Serif | Crimson Pro / Crimson Pro | https://colorhunt.co/palette/fff2e0c0c9eea2aadb898ac4 |
-    | Sea grass | dark | Gothic | UnifrakturMaguntia / EB Garamond | https://colorhunt.co/palette/bfcba85b8a7256776c464f41 |
+    | Sea grass | dark | Gothic (Franklin Gothic style) | Libre Franklin / Libre Franklin | https://colorhunt.co/palette/bfcba85b8a7256776c464f41 |
     | Twilight harbour | dark | Serif | Playfair Display / Source Serif 4 | https://colorhunt.co/palette/363062435585818fb4f5e8c7 |
     | Abyss | dark | Sans serif | DM Sans / DM Sans | https://colorhunt.co/palette/1534483c5b6f948979dfd0b8 |
 
   - Accent and "today" colours are lightly adjusted from each palette to meet contrast: body text is 9.5 to 11.8:1, secondary text at least 4.8:1, button text at least 4.6:1.
   - The saturated teal on near-black (#071c23) looked like generic AI styling, so it was dropped.
   - "Follow the sun" switches colours to the paired theme between sunset and sunrise, while the font style of the chosen theme stays. Pairs: Lagoon and Abyss, Coral reef and Sea grass, Lavender tide and Twilight harbour.
-  - The gothic display font is used only for headings and the clock; body text stays a readable serif.
+  - "Gothic" here means a Franklin Gothic-style typeface, not blackletter. A blackletter font was tried and dropped as unreadable.
   - There is no menu of individual style options. Instead, a "Hack the app" button opens the theme's colour variables for editing, with Apply and "Reset to theme". Picking any theme removes custom edits.
 - **Today:** show or hide the 3 and 5 tiers, the time of the reflection reminder, and the pending rules (shown, fixed).
 - **Widgets:** your location, °C or °F, and toggles for weather and nature, the Tools drawer and the week view.
