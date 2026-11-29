@@ -46,8 +46,18 @@ These are the design direction and a clickable mockup for the Chrome Web Store l
 - Notes, calculator and converters live in a Tools drawer, so quick jobs don't need a context switch.
 
 ### Settings
-- A slide-in panel with 5 tabs: General, Appearance, Today, Widgets, and Data & privacy.
-- Changes apply instantly, with no Save button.
+A slide-in panel where every control works inline and changes apply instantly, with no Save button.
+
+- **General:** your name (used in the greeting), 12 or 24 hour clock, week starts Monday or Sunday, and the default time lens.
+- **Appearance:**
+  - 3 light themes: Sea foam, Sand dune and Coral dawn.
+  - 3 dark themes: Deep sea, Kelp forest and Midnight tide.
+  - "Follow the sun" switches to the paired theme between sunset and sunrise.
+  - There is no menu of individual style options. Instead, a "Hack the app" button opens the theme's colour variables for editing, with Apply and "Reset to theme". Picking any theme removes custom edits.
+- **Today:** show or hide the 3 and 5 tiers, the time of the reflection reminder, and the pending rules (shown, fixed).
+- **Widgets:** your location, °C or °F, and toggles for weather and nature, the Tools drawer and the week view.
+  - VPNs can change the detected location. The weather chip shows ⓘ and a "Set your location" link until a city is set.
+- **Data & privacy:** where data lives, hide journal in previews, export JSON, clear all data (with a confirmation), and the privacy policy.
 
 ### Reports (`reports-mockup.html`)
 - **Range:** switch between 4 weeks, 12 weeks and the year.

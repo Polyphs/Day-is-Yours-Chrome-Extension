@@ -21,6 +21,7 @@
 body.morning{--bg1:light-dark(#fbe7d3,#2b2a3a);--bg2:light-dark(#e3f1ee,#0d2730)}
 body.evening{color-scheme:dark;--bg1:#13324a;--bg2:#06161d;--ink:#e4f2ef;--soft:#9fbfbd;--line:#24505c;--card:#0f3540d9;--sea:#4fc3c0;--faint:#3c6870}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .8s}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
@@ -96,6 +97,31 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .pend small{color:var(--soft)}.pend small.soon{color:var(--coral)}
 .pick{display:flex;gap:6px;margin-top:6px}
 .pick button{border:1px solid var(--line);background:none;border-radius:8px;min-width:44px;height:34px}
+.lochint{font-size:12px;color:var(--soft);margin:8px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.lochint button{border:0;background:none;color:var(--sea);text-decoration:underline;padding:0;font-size:12px}
+#locq{color:var(--coral)}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.fld small{display:block;color:var(--soft);font-size:12px;max-width:240px}
+.fld input[type=text],.fld input[type=time],.fld select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:15px Inter,sans-serif;min-height:36px;max-width:170px}
+.sw2{position:relative;width:44px;height:26px;flex:none}.sw2 input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer}
+.sw2 span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s;pointer-events:none}
+.sw2 span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw2 input:checked+span{background:var(--sea)}.sw2 input:checked+span::after{transform:translateX(18px)}
+.sw2 input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.segs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.segs button{border:0;background:none;padding:6px 12px;min-height:34px;font-size:14px}.segs button[aria-pressed=true]{background:var(--sea);color:#fff}
+.themes h3{font:600 14px Outfit,sans-serif;margin:14px 0 6px;color:var(--soft)}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tcard{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:none;text-align:left}
+.tcard[aria-pressed=true]{border-color:var(--coral)}
+.tcard .pv{height:54px;display:flex;align-items:flex-end;gap:4px;padding:8px}
+.tcard .pv i{width:14px;height:14px;border-radius:50%}
+.tcard .pv b{font:200 18px Outfit,sans-serif;margin-right:auto}
+.tcard span{display:block;font-size:12px;padding:5px 8px}
+.hack{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hack button,.dbtn{border:1px dashed var(--line);background:none;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
+.hack small{color:var(--soft);font-size:12px;width:100%}
+#cssEd{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:240px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;display:none;font-size:14px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}
 .tabs button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px}
 .tabs button[aria-selected=true]{background:var(--sea);color:#fff}
@@ -131,7 +157,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
  <section class="hero">
   <div class="sky">
    <div class="skyhead"><span>Sunday, 29 November 2026 · Q4 · Week 48 of 53</span>
-    <span class="wx" tabindex="0"><span id="wxI">☀ 27°</span> Chennai
+    <span class="wx" tabindex="0"><span id="wxI">☀ 27°</span> <span id="city">Chennai</span><span id="locq" title="Location detected from your network"> ⓘ</span>
      <span class="wxcard" role="tooltip">
       <div><span>Sunrise</span><b>06:13</b></div>
       <div><span>Sunset</span><b>17:41</b></div>
@@ -139,6 +165,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
       <div><span>Moon</span><b id="moonTxt"></b></div>
       <div><span>Season</span><b>Late autumn</b></div>
       <div><span>Winter solstice</span><b>in 23 days</b></div>
+      <p id="lochint" class="lochint">Detected from your network. A VPN can move you to another city. <button id="setLoc">Set your location</button></p>
      </span></span></div>
    <svg class="arc" viewBox="0 0 520 130" aria-label="Sun and moon track from sunrise to sunset and through the night"><path d="M10 112 Q260 -50 510 112" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><g id="orb"></g><text id="lL" x="10" y="128" font-size="12" fill="var(--soft)"></text><text id="lR" x="510" y="128" font-size="12" text-anchor="end" fill="var(--soft)"></text></svg>
   </div>
@@ -215,6 +242,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
  <div class="box"><h2 id="mt" style="font:600 20px Outfit;margin:0 0 6px"></h2><p id="mp" class="note" style="text-align:left;padding:0 0 10px"></p><div id="mb"></div><div class="act" id="ma"></div></div>
 </div>
 <div class="tip" id="tip"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 {
@@ -224,23 +252,24 @@ const S={phase:.62,min:600,lens:0,rings:{rise:true,high:false,ebb:false},
  t3:[{t:'Draft 5 screenshot captions',d:true},{t:'Pick theme colours',d:false},{t:'Privacy policy outline',d:false}],
  t5:[{t:'Reply to Arun',d:true},{t:'Book dentist',d:false},{t:'Gym 30 min',d:false},{t:'Read 10 pages',d:false},{t:'',d:false}],
  pend:[{t:'Export journal to JSON',age:2},{t:'Compare icon sketches',age:2},{t:'Call bank about card',age:1},{t:'Plan Q1 habits',age:1},{t:'Clean desktop folder',age:0}],
- off:0,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
+ off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',theme:'Sea foam',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
 const RISE=6*60+13,SET=17*60+41;
-const periods=[[0,240,'Midnight','Still up, Ponni? Rest is part of the plan.'],[240,360,'Early Club','Welcome to the Early Club, Ponni.'],[360,660,'Morning','Good morning, Ponni.'],[660,900,'Noon','Good afternoon, Ponni.'],[900,1140,'Evening','Good evening, Ponni.'],[1140,1380,'Night','Good night, Ponni. Time to reflect.'],[1380,1440,'Midnight','Still up, Ponni? Rest is part of the plan.']];
+const periods=[[0,240,'Midnight','Still up{n}? Rest is part of the plan.'],[240,360,'Early Club','Welcome to the Early Club{n}.'],[360,660,'Morning','Good morning{n}.'],[660,900,'Noon','Good afternoon{n}.'],[900,1140,'Evening','Good evening{n}.'],[1140,1380,'Night','Good night{n}. Time to reflect.'],[1380,1440,'Midnight','Still up{n}? Rest is part of the plan.']];
+const fmt=m=>{if(S.h24)return hm(m);const h=Math.floor(m/60)%24;return((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function moonSVG(p,r){const k=(1-Math.cos(2*Math.PI*p))/2,rx=r*Math.abs(Math.cos(2*Math.PI*p)),right=p<.5;
  const o=right?1:0,t=right?(k>.5?1:0):(k>.5?0:1);
  return `<circle r="${r}" fill="#8a9499" opacity=".55"/>`+(k<.02?'':`<path d="M0 ${-r} A${r} ${r} 0 0 ${o} 0 ${r} A${rx} ${r} 0 0 ${t} 0 ${-r}Z" fill="#f4efd6"/>`)}
 function moonName(p){const k=Math.round((1-Math.cos(2*Math.PI*p))/2*100);const n=p<.03||p>.97?'New moon':p<.22?'Waxing crescent':p<.28?'First quarter':p<.47?'Waxing gibbous':p<.53?'Full moon':p<.72?'Waning gibbous':p<.78?'Last quarter':'Waning crescent';return n+', '+k+'%'}
 function setTime(m){S.min=m;$('#scrub').value=m;const per=periods.find(x=>m>=x[0]&&m<x[1]);
- $('#period').textContent=per[2]+' '+hm(m);$('#clock').textContent=hm(m);$('#greet').textContent=per[3];
+ $('#period').textContent=per[2]+' '+hm(m);$('#clock').textContent=fmt(m);$('#greet').textContent=per[3].replace('{n}',S.name.trim()?', '+S.name.trim():'');
  const up=m>=RISE&&m<SET;let p;
  if(up)p=(m-RISE)/(SET-RISE);else{const night=1440-(SET-RISE);p=((m-SET+1440)%1440)/night}
  const x=(1-p)**2*10+2*(1-p)*p*260+p*p*510,y=(1-p)**2*112+2*(1-p)*p*(-50)+p*p*112;
  $('#orb').innerHTML=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`+(up?`<circle r="10" fill="var(--coral)"/>`:moonSVG(S.phase,11))+'</g>';
- $('#wxI').textContent=up?'☀ 27°':'☾ 22°';$('#lL').textContent=up?hm(RISE):hm(SET);$('#lR').textContent=up?hm(SET):hm(RISE);
- const mode=!up?'evening':m<660?'morning':'day';if(document.body.className!==mode)document.body.className=mode;
- $('#bAff').classList.toggle('due',m>=240&&m<660&&!S.rings.rise);$('#bChk').classList.toggle('due',m>=660&&m<1080&&!S.rings.high);$('#bRef').classList.toggle('due',m>=1080&&!S.rings.ebb)}
+ const tc=c=>S.unitF?Math.round(c*9/5+32)+'°F':c+'°';$('#wxI').textContent=up?'☀ '+tc(27):'☾ '+tc(22);$('#lL').textContent=up?hm(RISE):hm(SET);$('#lR').textContent=up?hm(SET):hm(RISE);
+ S.up=up;applyTheme();
+ $('#bAff').classList.toggle('due',m>=240&&m<660&&!S.rings.rise);$('#bChk').classList.toggle('due',m>=660&&m<1080&&!S.rings.high);$('#bRef').classList.toggle('due',m>=S.refAt&&!S.rings.ebb)}
 function setPhase(){S.phase=+$('#phase').value;$('#moonTxt').textContent=moonName(S.phase);setTime(S.min)}
 const lenses=[['33 days left in 2026','Finish what you started. One clear task beats ten open ones.'],
  ['Week 48 of 53 · 5 weeks left','5 weeks to set up the habits you want on 1 January.'],
@@ -293,8 +322,8 @@ const sample=['Shipped the onboarding draft','Morning walk, no phone','Inbox to 
 function info(d){const k=d.getDate()+d.getMonth()*31,seed=(k*7919)%100;return{feel:['Calm','Hopeful','Tired','Content','Overwhelmed'][k%5],n:seed<18?0:seed<45?1:seed<75?2:3,
  aff:['I finish what I start.','Calm is my speed.','Small steps, every day.'][k%3],ref:['Good focus before lunch.','Too many meetings; protect mornings.','Proud of the walk.'][k%3],tasks:sample.slice(k%3,k%3+2+(seed%2))}}
 function iso(d){const t=new Date(d);t.setDate(t.getDate()+3-(t.getDay()+6)%7);const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7)}
-function grid(){let h='<span></span>'+['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('');
- for(let w=-2;w<=2;w++){const st=new Date(MON);st.setDate(st.getDate()+(w+S.off)*7);
+function grid(){let h='<span></span>'+(S.sun0?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S']).map(x=>`<span>${x}</span>`).join('');
+ for(let w=-2;w<=2;w++){const st=new Date(MON);st.setDate(st.getDate()+(w+S.off)*7+(S.sun0?(TODAY.getDay()===0?6:-1):0));
   h+=`<div class="wk ${w+S.off===0?'cur':''}"><span class="wn cell">W${iso(st)}</span>`;
   for(let i=0;i<7;i++){const d=new Date(st);d.setDate(d.getDate()+i);const lab=d.toDateString();let svg;
    if(+d===+TODAY){const n=Object.values(S.rings).filter(Boolean).length;svg=`<polygon points="11,2 20,19 2,19" fill="var(--coral)" opacity="${.4+.2*n}"/>`}
@@ -324,16 +353,68 @@ $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
  modal(`Your ${t} is full`,'Choose one to send back to Pending. Nothing is deleted.','',list.map((x,j)=>({l:x.t+(x.d?' (done)':''),f:()=>place(list,j)})).concat([{l:'Cancel',f:()=>{}}]))});
 
 // settings
-const tabs={General:[['Name','Ponni'],['Clock','24 hour'],['Week starts','Monday'],['Time lens','Days left in year']],
- Appearance:[['Theme','Tide pool'],['Light / dark','Follow system'],['Font pair','Outfit + Inter'],['Density','Comfortable']],
- Today:[['1-3-5 tiers','1, 3 and 5 on'],['Fresh start','Every day, pending kept 3 days'],['Reflection prompt','From 18:00'],['Affirmation prompt','First tab of the day']],
- Widgets:[['Weather','Chennai, °C · sends city to Open-Meteo'],['Nature card','Moon, daylight, season'],['Tools','Notes, calculator, converters'],['Week view','On']],
- 'Data & privacy':[['Storage','This device + Chrome Sync'],['Export','Download JSON'],['Hide journal in previews','Off'],['Privacy policy','Open']]};
+const THEMES={'Sea foam':{l:1,pair:'Deep sea',v:{bg1:'#dcefeb',bg2:'#f4f8f5',ink:'#0c2f38',soft:'#4f6f74',line:'#b8d6d2',card:'#ffffffcc',sea:'#0f6e78',faint:'#9cb9b6',coral:'#ef7a5d'}},
+ 'Sand dune':{l:1,pair:'Kelp forest',v:{bg1:'#f6ead8',bg2:'#fbf7f0',ink:'#3a2c1e',soft:'#7a6650',line:'#e2cfb2',card:'#ffffffcc',sea:'#9a5a24',faint:'#c9b597',coral:'#d0603f'}},
+ 'Coral dawn':{l:1,pair:'Midnight tide',v:{bg1:'#fbe3dc',bg2:'#fdf5f1',ink:'#3b1f24',soft:'#7d5a5f',line:'#efc9c0',card:'#ffffffd0',sea:'#b84a36',faint:'#d8b3ab',coral:'#2f8f8a'}},
+ 'Deep sea':{l:0,pair:'Sea foam',v:{bg1:'#0a2a33',bg2:'#071c22',ink:'#e4f2ef',soft:'#9fbfbd',line:'#1f4b55',card:'#0f3540cc',sea:'#4fc3c0',faint:'#3c6870',coral:'#ef7a5d'}},
+ 'Kelp forest':{l:0,pair:'Sand dune',v:{bg1:'#10291c',bg2:'#08170f',ink:'#e3f1e6',soft:'#9dc2a7',line:'#224a33',card:'#133222cc',sea:'#6cc28a',faint:'#3a6648',coral:'#f0a35e'}},
+ 'Midnight tide':{l:0,pair:'Coral dawn',v:{bg1:'#151a3a',bg2:'#0a0d1f',ink:'#e6e8f7',soft:'#a3a8cf',line:'#2a3164',card:'#1a2048cc',sea:'#8fa2ff',faint:'#444b85',coral:'#f39a7b'}}};
+function activeTheme(){const t=THEMES[S.theme];if(!S.follow)return S.theme;const want=S.up!==false;return t.l===+want?S.theme:t.pair}
+function applyTheme(){const name=activeTheme(),t=THEMES[name],b=document.body;b.className='';b.style.colorScheme=t.l?'light':'dark';
+ Object.entries(t.v).forEach(([k,v])=>b.style.setProperty('--'+k,v));if(S.custom&&S.custom.base===name)Object.entries(S.custom.v).forEach(([k,v])=>b.style.setProperty('--'+k,v))}
+const toast=msg=>{const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)};
+const sw=(id,on)=>`<label class="sw2"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></label>`;
+const segs=(id,opts,val)=>`<div class="segs" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`;
+const fld=(label,ctl,help)=>`<div class="fld"><span>${label}${help?`<small>${help}</small>`:''}</span>${ctl}</div>`;
+const tabs={
+ General:()=>fld('Your name',`<input type="text" id="sName" value="${esc(S.name)}" placeholder="Optional">`,'Used in your greeting.')+
+  fld('Clock',segs('sClock',[[1,'24 hour'],[0,'12 hour']],+S.h24))+
+  fld('Week starts',segs('sWeek',[[0,'Monday'],[1,'Sunday']],+S.sun0))+
+  fld('Time lens',`<select id="sLens">${lenses.map((l,i)=>`<option value="${i}" ${i===S.lens?'selected':''}>${['Days left in year','Weeks left','Hours left today','% of year'][i]}</option>`).join('')}</select>`,'Tap the countdown on the new tab to cycle.'),
+ Appearance:()=>{const card=n=>{const v=THEMES[n].v;return`<button class="tcard" data-th="${n}" aria-pressed="${n===S.theme}"><div class="pv" style="background:linear-gradient(180deg,${v.bg1},${v.bg2});color:${v.ink}"><b>9:41</b><i style="background:${v.sea}"></i><i style="background:${v.coral}"></i></div><span style="background:${v.bg2};color:${v.ink}">${n}</span></button>`};
+  const L=Object.keys(THEMES).filter(n=>THEMES[n].l),D=Object.keys(THEMES).filter(n=>!THEMES[n].l);
+  return`<div class="themes"><h3>Light</h3><div class="tgrid">${L.map(card).join('')}</div><h3>Dark</h3><div class="tgrid">${D.map(card).join('')}</div></div>`+
+  fld('Follow the sun',sw('sFollow',S.follow),`Switches to the paired ${THEMES[S.theme].l?'dark':'light'} theme (${THEMES[S.theme].pair}) between sunset and sunrise.`)+
+  `<div class="hack"><button id="hackBtn">Hack the app</button>${S.custom?`<button id="hackReset">Reset to ${esc(S.custom.base)}</button>`:''}<small>${S.custom?'Custom edits are on top of '+esc(S.custom.base)+(S.follow?' (its paired theme stays as designed)':'')+'. Picking any theme removes them.':'For tinkerers: edit the colour variables behind your theme.'}</small></div>`},
+ Today:()=>fld('Show the 3 major tasks',sw('sT3',!$('#d3').hidden))+fld('Show the 5 small tasks',sw('sT5',!$('#d5').hidden))+
+  fld('Reflection reminder from',`<input type="time" id="sRef" value="${hm(S.refAt)}">`,'The Reflect button glows after this time.')+
+  fld('Pending tasks',`<span style="color:var(--soft)">Kept 3 days, max 24</span>`,'Every day starts fresh.'),
+ Widgets:()=>fld('Your location',`<input type="text" id="sCity" value="${esc(S.city)}" placeholder="Detected: Chennai">`,'VPNs can change your detected location. Set your city so weather, sunrise and sunset stay right. Only the city name is sent to Open-Meteo.')+
+  fld('Temperature',segs('sUnit',[[0,'°C'],[1,'°F']],+S.unitF))+
+  fld('Weather and nature',sw('sNat',!$('.wx').hidden),'Sun and moon track, weather, moon phase, season.')+
+  fld('Tools drawer',sw('sTools',!$('#openTools').hidden))+fld('Week view',sw('sWeeks',!$('.weeks').hidden)),
+ 'Data & privacy':()=>fld('Where your data lives',`<span style="color:var(--soft);text-align:right">This device + Chrome Sync</span>`,'No account, no analytics.')+
+  fld('Hide journal in previews',sw('sHide',$('#hide').checked))+
+  fld('Back up',`<button class="dbtn" id="sExport">Export JSON</button>`)+
+  fld('Start over',`<button class="dbtn" id="sClear" style="border-color:var(--coral);color:var(--coral)">Clear all data</button>`)+
+  fld('Privacy policy',`<a href="#" style="color:var(--sea)" onclick="return false">Read it</a>`)};
 let cur='General';
-function setPane(){$('#stabs').innerHTML=Object.keys(tabs).map(k=>`<button role="tab" aria-selected="${k===cur}" data-tab="${k}">${k}</button>`).join('');
- $('#spane').innerHTML=tabs[cur].map(([a,b])=>`<div class="row"><span>${a}</span><span style="color:var(--soft);text-align:right">${b}</span></div>`).join('')}
+function setPane(){$('#stabs').innerHTML=Object.keys(tabs).map(k=>`<button role="tab" aria-selected="${k===cur}" data-tab="${k}">${k}</button>`).join('');$('#spane').innerHTML=tabs[cur]()}
 $('#stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;setPane()}};
-
+const P=$('#spane');
+P.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='sName'){S.name=t.value;setTime(S.min)}
+ if(t.id==='sCity'){S.city=t.value;const c=t.value.trim();$('#city').textContent=c||'Chennai';$('#locq').hidden=!!c;$('#lochint').hidden=!!c}});
+P.addEventListener('change',e=>{const t=e.target,id=t.id;
+ if(id==='sLens'){S.lens=+t.value;lens()}
+ if(id==='sFollow'){S.follow=t.checked;applyTheme()}
+ if(id==='sT3')$('#d3').hidden=!t.checked;if(id==='sT5')$('#d5').hidden=!t.checked;
+ if(id==='sRef'&&t.value){const[h,m]=t.value.split(':').map(Number);S.refAt=h*60+m;setTime(S.min)}
+ if(id==='sNat'){$('.wx').hidden=!t.checked;$('.arc').style.visibility=t.checked?'':'hidden'}
+ if(id==='sTools')$('#openTools').hidden=!t.checked;if(id==='sWeeks')$('.weeks').hidden=!t.checked;
+ if(id==='sHide')$('#hide').checked=t.checked});
+P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('.segs');
+ if(g){const v=+b.dataset.v;if(g.id==='sClock')S.h24=!!v;if(g.id==='sWeek'){S.sun0=!!v;grid()}if(g.id==='sUnit')S.unitF=!!v;setTime(S.min);setPane();return}
+ if(b.dataset.th){S.theme=b.dataset.th;S.custom=null;applyTheme();setPane();return}
+ if(b.id==='hackReset'){S.custom=null;applyTheme();setPane();toast('Back to '+S.theme)}
+ if(b.id==='hackBtn')openHack();
+ if(b.id==='setLoc'){}
+ if(b.id==='sExport')toast('In the extension this downloads day-is-yours-backup.json');
+ if(b.id==='sClear')modal('Clear all data?','This deletes your tasks, journal and history on this device and in Chrome Sync. It cannot be undone. Export a backup first if you might want it.','',[{l:'Cancel',f:()=>{}},{l:'Clear everything',pri:1,f:()=>toast('Mockup: nothing was deleted')}])});
+function openHack(){const base=S.theme,cur=Object.assign({},THEMES[base].v,S.custom&&S.custom.base===base?S.custom.v:{});
+ modal('Hack the app','Edit the colour variables behind '+base+'. Changes apply when you press Apply. Picking a theme later resets them.',`<textarea id="cssEd" spellcheck="false">:root {\n${Object.entries(cur).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}</textarea>`,
+ [{l:'Cancel',f:()=>{}},{l:'Reset to '+base,f:()=>{S.custom=null;applyTheme();setPane()}},{l:'Apply',pri:1,f:()=>{const v={};$('#cssEd').value.replace(/--([a-z0-9-]+)\s*:\s*([^;\n]+);/gi,(_,k,val)=>{if(k in THEMES[base].v&&/^[#\w(),.%\s-]+$/.test(val))v[k]=val.trim()});S.custom={base,v};applyTheme();setPane();toast('Custom colours applied')}}])}
+document.addEventListener('click',e=>{if(e.target.id==='setLoc'){open('set');cur='Widgets';setPane();setTimeout(()=>$('#sCity')&&$('#sCity').focus(),350)}});
 const open=id=>{document.querySelectorAll('.drawer').forEach(d=>d.classList.toggle('open',d.id===id))};
 $('#openPend').onclick=()=>open('pend');$('#openTools').onclick=()=>open('tools');$('#openSet').onclick=()=>open('set');
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('')});
