@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day is Yours reports</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/reports.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="newtab.html">← Back to today</a>
+<header>
+ <div><h1 id="title">Your year, stacked</h1><p class="sub" id="sub"></p></div>
+ <div class="seg" id="range" role="group" aria-label="Report range"><button type="button" data-r="4" aria-pressed="false">4 weeks</button><button type="button" data-r="12" aria-pressed="true">12 weeks</button><button type="button" data-r="52" aria-pressed="false">Year</button></div>
+</header>
+<p class="note">Everything is computed on this device; nothing is uploaded.</p>
+
+<div class="kpis" id="kpis"></div>
+
+<section class="card">
+ <h2>The kelp forest</h2>
+ <p class="lead">One frond per month. Every effort counts: full days grow blades, partial days grow floats, and even one ring roots the holdfast.</p>
+ <div class="fig" id="kelp" role="img" aria-label="Kelp forest: stacked and partial days per month"></div>
+ <div class="legend">
+  <span><svg width="18" height="14"><path d="M2 9 q5 -6 12 -3 q-6 5 -12 3Z" fill="var(--kelp)"/></svg>Blade: 3 of 3 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="var(--float)" stroke="var(--kelp)"/></svg>Float: 2 of 3 rings</span>
+  <span><svg width="18" height="14"><path d="M9 3 q-4 4 -7 8 M9 3 q0 5 0 9 M9 3 q4 4 7 8" stroke="var(--kelp)" stroke-width="1.6" fill="none"/></svg>Holdfast root: 1 ring</span>
+  <span>Quiet days: nothing lost</span>
+ </div>
+</section>
+
+<section class="card">
+ <div class="yhead"><div><h2>The year in marks</h2>
+ <p class="lead">Read it like a calendar: days left to right, weeks top to bottom. Hover or tab to a day for its details.</p></div>
+ <div class="yctl"><div class="seg sm" id="layout" role="group" aria-label="Layout"><button type="button" data-v="cal" aria-pressed="true">Calendar</button><button type="button" data-v="strip" aria-pressed="false">Year strip</button></div>
+ <span class="nav" id="vnav"><button type="button" id="mUp" aria-label="Earlier month">▲</button><button type="button" id="mDn" aria-label="Later month">▼</button></span></div></div>
+ <div id="calv"><div class="vhead" id="vhead"></div><div class="vscroll" id="vscroll" tabindex="-1"><div class="vgrid" id="vgrid"></div></div></div>
+ <div class="scroll" id="stripv" hidden><div class="ygrid" id="ygrid"></div></div>
+ <div class="legend">
+  <span><svg width="14" height="14"><polygon points="7,1 13,13 1,13" fill="var(--coral)"/></svg>Today</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--sea)"/></svg>3 of 3 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--sea)"/><circle cx="7" cy="7" r="3" fill="var(--sea)"/></svg>1 or 2 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="2" fill="var(--faint)"/></svg>Quiet day</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--faint)"/></svg>Ahead</span>
+ </div>
+</section>
+
+<div class="two">
+ <section class="card">
+  <h2>What happened to your tasks</h2>
+  <p class="lead" id="tlead"></p>
+  <div class="bars" id="bars" aria-label="Tasks done, carried and pruned per week"></div>
+  <div class="bx" id="bx"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--sea)"></i>Done</span><span><i class="sw" style="background:var(--faint)"></i>Carried</span><span><i class="sw" style="background:var(--coral);opacity:.75"></i>Pruned</span></div>
+  <div class="nudge" id="nudge"></div>
+ </section>
+
+ <section class="card">
+  <h2>How you've been feeling</h2>
+  <p class="lead" id="flead"></p>
+  <div class="quad" id="quad"></div>
+ </section>
+
+ <section class="card">
+  <h2>Your daily ritual</h2>
+  <p class="lead" id="rlead"></p>
+  <div class="rit" id="rit"></div>
+ </section>
+
+ <section class="card">
+  <h2>When you show up</h2>
+  <p class="lead" id="wlead"></p>
+  <div class="when" id="when"></div>
+ </section>
+</div>
+<p class="priv" id="privNote">Reports are drawn only from data stored on this device.</p>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="js/cities.js"></script>
+<script src="js/core.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

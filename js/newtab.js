@@ -1,818 +1,453 @@
-// Day is yours — New Tab
+// Day is Yours: the new tab.
+"use strict";
 
-let currentTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-let settings = {};
+const UI = { weekOff: 0, lens: 0, lastKey: null, sun: null };
 
-document.addEventListener("DOMContentLoaded", init);
+/* ---------- Small helpers ---------- */
 
-async function init() {
-  await loadSettings();
-  applyFonts();
-  populateTimezoneSelect();
-  startClock();
-  renderDateHierarchy();
-  loadTasksAndJournal();
-  setupEventListeners();
-  renderWidgets();
-  loadEnvironment(); // Always call; function itself checks enabled options
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2600);
 }
 
-async function loadSettings() {
-  const defaults = {
-    fontText: "",
-    fontTextSize: 16,
-    fontNumbers: "",
-    fontNumbersSize: 88,
-    quarterCycle: "calendar",
-    fyStartMonth: 4,
-    defaultTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    tzShortlist: "UTC\nAsia/Kolkata\nAmerica/New_York\nEurope/London\nAsia/Tokyo",
-    currFromDefault: "USD",
-    currToDefault: "INR",
-    currShortlist: "USD\nEUR\nGBP\nINR\nJPY\nAUD",
-    journalTitles: ["Affirmation", "Reflection", "", "", ""],
-    dateDisplay: {
-      year: true,
-      quarter: true,
-      week: true,
-      dayofyear: true,
-      date: true,
-      weekday: true,
-      daysremaining: true
-    },
-    widgets: { currency: false, calculator: false, units: false },
-    weatherCity: "",
-    hemisphere: "north",
-    resetTasksDaily: false,
-    envDisplay: {
-      weather: true,
-      season: true,
-      solstice: true,
-      moon: true,
-      daylight: true
-    }
+let lastFocus = null;
+function modal(title, lead, body, actions) {
+  lastFocus = document.activeElement;
+  $("#mt").textContent = title;
+  $("#mp").textContent = lead;
+  $("#mp").hidden = !lead;
+  $("#mb").innerHTML = body;
+  $("#ma").innerHTML = actions.map((a, i) => `<button type="button" data-a="${i}" class="${a.pri ? "pri" : ""}">${esc(a.l)}</button>`).join("");
+  $("#ma").onclick = e => {
+    const b = e.target.closest("[data-a]");
+    if (!b) return;
+    const keep = actions[b.dataset.a].f();
+    if (keep !== true) closeModal();
   };
-  settings = await chrome.storage.sync.get(defaults);
-  currentTz = settings.defaultTimezone || defaults.defaultTimezone;
+  $("#modal").classList.add("open");
+  ($("#mb textarea") || $("#mb input") || $("#ma button")).focus();
+}
+function closeModal() {
+  $("#modal").classList.remove("open");
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+function openDrawer(id) {
+  $$(".drawer").forEach(d => d.classList.toggle("open", d.id === id));
+  const d = id && $("#" + id);
+  if (d) setTimeout(() => (d.querySelector("[data-tab][aria-selected=true]") || d.querySelector(".x")).focus(), 50);
 }
 
-function applyFonts() {
-  if (settings.fontText) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(settings.fontText)}:wght@300;400;500&display=swap`;
-    document.head.appendChild(link);
-    document.body.style.fontFamily = `"${settings.fontText}", system-ui, sans-serif`;
-  }
-  document.body.style.fontSize = `${settings.fontTextSize}px`;
+const rec = () => dayRec(DB.today.date);
+const changed = () => { touch(DB.today.date); save(); };
 
-  if (settings.fontNumbers) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(settings.fontNumbers)}:wght@300;400;500&display=swap`;
-    document.head.appendChild(link);
+/* ---------- Sky, clock, greeting ---------- */
+
+const LENS_NAMES = ["Days left in year", "Weeks left", "Hours left today", "% of year"];
+const MESSAGES = [
+  "Finish what you started. One clear task beats ten open ones.",
+  "Small steps stacked daily still move mountains.",
+  "The next hour is the one you can still shape.",
+  "Do the one thing that makes the rest easier.",
+  "Progress over perfection.",
+  "Begin where you are. Use what you have.",
+  "A calm start is a strong start.",
+  "Make today count toward what matters.",
+  "You don't need more time. You need a clear next step.",
+  "Protect the first hour. It sets the tide for the day.",
+  "Done is a gift to tomorrow.",
+  "Say no to one thing so you can say yes to your 1.",
+  "Rest is part of the plan.",
+  "Little by little, the shore changes.",
+  "Choose the task you'd be glad to have finished.",
+  "Momentum is built, not found.",
+  "Write it down, then let your mind be free.",
+  "Notice what went well. It tends to happen again.",
+  "Tidy one corner of your day.",
+  "Your attention is the most valuable thing you spend.",
+  "Start small. Start now.",
+  "A short walk can untangle a long problem.",
+  "Kind to yourself, firm with the plan.",
+  "The tide comes in whether you watch or not. Act on what you can.",
+  "One honest hour beats a busy day.",
+  "Leave something easy for tomorrow's first minute.",
+  "What would make today feel like a win?",
+  "You are allowed to do fewer things, better.",
+  "Breathe out. Then begin.",
+  "The best plan is the one you'll actually follow."
+];
+
+function lensText(now, s) {
+  const y = now.getFullYear(), diy = isLeap(y) ? 366 : 365, doy = dayOfYear(now);
+  const wy = isoWeekYear(now), w = isoWeek(now), weeks = isoWeeksInYear(wy);
+  const left = 1440 - minutesOf(now);
+  switch (UI.lens) {
+    case 1: { const wl = weeks - w; return `Week ${w} of ${weeks} · ${wl} week${wl === 1 ? "" : "s"} left`; }
+    case 2: return `${Math.floor(left / 60)}h ${left % 60}m left today`;
+    case 3: return `${Math.floor(100 * (doy - 1 + minutesOf(now) / 1440) / diy)}% of ${y} is behind you`;
+    default: { const dl = diy - doy + 1; return `${dl} day${dl === 1 ? "" : "s"} left in ${y}`; }
   }
-  const clock = document.getElementById("clock");
-  if (clock) {
-    clock.style.fontFamily = settings.fontNumbers ? `"${settings.fontNumbers}", monospace` : "inherit";
-    clock.style.fontSize = `${settings.fontNumbersSize}px`;
-  }
-  document.querySelectorAll(".date-item .value").forEach(el => {
-    el.style.fontFamily = settings.fontNumbers ? `"${settings.fontNumbers}", monospace` : "inherit";
-  });
 }
 
-function getTimezoneList() {
-  const list = (settings.tzShortlist || "").split("\n").map(s => s.trim()).filter(Boolean);
-  return list.length ? list : ["UTC", "Asia/Kolkata", "America/New_York", "Europe/London", "Asia/Tokyo"];
+function renderSky() {
+  const s = DB.settings, sun = sunState(), now = sun.now, m = sun.min;
+  UI.sun = sun;
+  applyTheme(sun.up);
+
+  $("#clock").textContent = fmtMin(m);
+  const per = PERIODS[periodIndex(m)];
+  const nm = s.name.trim();
+  $("#greet").textContent = per[3].replace("{n}", nm ? ", " + nm : "");
+  const q = Math.floor(now.getMonth() / 3) + 1, wy = isoWeekYear(now);
+  $("#dateLine").textContent = `${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Q${q} · Week ${isoWeek(now)} of ${isoWeeksInYear(wy)}`;
+  $("#lens").textContent = lensText(now, s);
+  $("#msg").textContent = MESSAGES[(dayOfYear(now) + now.getFullYear()) % MESSAGES.length];
+
+  // Sun by day, moon by night.
+  let p, label = [hm(sun.rise), hm(sun.set)];
+  const up = sun.up;
+  if (sun.polar) p = .5;
+  else if (up) p = ((m - sun.rise + 1440) % 1440) / (((sun.set - sun.rise) + 1440) % 1440 || 1440);
+  else { const night = 1440 - (((sun.set - sun.rise) + 1440) % 1440); p = ((m - sun.set + 1440) % 1440) / (night || 1440); label = [hm(sun.set), hm(sun.rise)]; }
+  p = Math.min(1, Math.max(0, p));
+  const x = (1 - p) ** 2 * 10 + 2 * (1 - p) * p * 260 + p * p * 510, y = (1 - p) ** 2 * 112 + 2 * (1 - p) * p * (-50) + p * p * 112;
+  const phase = moonPhase();
+  $("#orb").innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">` + (up ? `<circle r="10" fill="var(--coral)"/>` : moonSVG(phase, 11)) + "</g>";
+  $("#lL").textContent = sun.polar ? "" : label[0];
+  $("#lR").textContent = sun.polar ? "" : label[1];
+
+  // Weather and nature card.
+  const loc = sun.loc, wx = DB.weather;
+  const liveOk = s.weatherOn && wx && loc && wx.key === loc.lat + "," + loc.lon && Date.now() - wx.at < 3 * 3600e3;
+  const tc = c => s.unitF ? Math.round(c * 9 / 5 + 32) + "°F" : Math.round(c) + "°";
+  $("#wxI").textContent = (up ? "☀" : "☾") + (liveOk ? " " + tc(wx.temp) : "");
+  $("#city").textContent = loc ? loc.name : "Set your location";
+  $("#locq").hidden = !!(loc && !loc.estimated);
+  $("#lochint").hidden = !!(loc && !loc.estimated);
+  const south = loc ? loc.lat < 0 : false;
+  const sol = nextSolstice(now, south);
+  const dl = ((sun.set - sun.rise) + 1440) % 1440;
+  const rows = [];
+  if (sun.polar) rows.push(["Sun", sun.polar === "day" ? "Up all day" : "Below the horizon all day"]);
+  else rows.push(["Sunrise", fmtMin(sun.rise)], ["Sunset", fmtMin(sun.set)], ["Daylight", `${Math.floor(dl / 60)}h ${dl % 60}m`]);
+  rows.push(["Moon", moonName(phase)], ["Season", seasonOf(now, south)], [sol.name, sol.days === 0 ? "today" : `in ${sol.days} day${sol.days === 1 ? "" : "s"}`]);
+  if (liveOk) rows.unshift(["Weather", `${tc(wx.temp)} · ${weatherText(wx.code)}`]);
+  else if (s.weatherOn) rows.unshift(["Weather", navigator.onLine ? "Loading…" : "Offline"]);
+  if (!loc) rows.length = 0, rows.push(["Sun times", "Set your city to see them"]);
+  $("#wxRows").innerHTML = rows.map(([a, b]) => `<span class="r"><span>${esc(a)}</span><b>${esc(b)}</b></span>`).join("");
+
+  // Which ritual button glows now.
+  const r = ringsOf(rec());
+  $("#bAff").classList.toggle("due", m >= 240 && m < 660 && !r.rise);
+  $("#bChk").classList.toggle("due", m >= 660 && m < 1080 && !r.high);
+  $("#bRef").classList.toggle("due", m >= s.refAt && !r.ebb);
+
+  // Visibility toggles from Settings.
+  $("#wx").hidden = !s.showNature;
+  $("#arc").style.visibility = s.showNature ? "" : "hidden";
+  $("#openTools").hidden = !s.showTools;
+  $("#weeks").hidden = !s.showWeeks;
+  $("#d3").hidden = !s.showT3;
+  $("#d5").hidden = !s.showT5;
+  $(".tiers").classList.toggle("single", !s.showT3 || !s.showT5);
+  $("#hide").checked = s.hideJournal;
 }
 
-function populateTimezoneSelect() {
-  const select = document.getElementById("timezone-select");
-  select.innerHTML = "";
-  const list = getTimezoneList();
-  // Ensure currentTz is in the list
-  if (currentTz && !list.includes(currentTz)) {
-    list.unshift(currentTz);
-  }
-  list.forEach(tz => {
-    const opt = document.createElement("option");
-    opt.value = tz;
-    opt.textContent = tz.replace(/_/g, " ");
-    select.appendChild(opt);
-  });
-  // Force selection
-  select.value = currentTz;
-  if (select.value !== currentTz && list.length) {
-    select.value = list[0];
-    currentTz = list[0];
-  }
+function weatherText(code) {
+  const map = { 0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Rime fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Rain showers", 81: "Rain showers", 82: "Violent showers", 85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail" };
+  return map[code] || "Mixed";
 }
 
-// Current date (YYYY-MM-DD) in the selected time zone
-function getTodayKey(tz = currentTz) {
+// Live weather: only when the person turns it on. Sends the chosen city's
+// coordinates (from the bundled list) to Open-Meteo, at most every 30 minutes.
+let wxBusy = false;
+async function refreshWeather(force) {
+  const s = DB.settings, loc = place();
+  if (!s.weatherOn || !loc || wxBusy) return;
+  const key = loc.lat + "," + loc.lon;
+  if (!force && DB.weather && DB.weather.key === key && Date.now() - DB.weather.at < 30 * 60e3) return;
+  wxBusy = true;
   try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
-}
-
-// A Date whose local fields match the wall clock in the selected time zone
-function getZonedNow(tz = currentTz) {
-  try {
-    return new Date(new Date().toLocaleString("en-US", { timeZone: tz }));
-  } catch {
-    return new Date();
-  }
-}
-
-let lastDateKey = null;
-
-function startClock() {
-  function update() {
-    const now = new Date();
-    // Refresh the date strip when the day rolls over
-    const key = getTodayKey();
-    if (lastDateKey !== null && key !== lastDateKey) renderDateHierarchy();
-    lastDateKey = key;
-    try {
-      const formatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: currentTz,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
-      document.getElementById("clock").textContent = formatter.format(now);
-    } catch {
-      document.getElementById("clock").textContent = "--:--:--";
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code`);
+    const data = await res.json();
+    if (data.current) {
+      DB.weather = { at: Date.now(), key, temp: data.current.temperature_2m, code: data.current.weather_code };
+      save();
     }
-
-    try {
-      const info = new Intl.DateTimeFormat("en-US", {
-        timeZone: currentTz,
-        timeZoneName: "short"
-      }).formatToParts(now).find(p => p.type === "timeZoneName")?.value || "";
-      document.getElementById("timezone-info").textContent = `${currentTz.replace(/_/g, " ")} · ${info}`;
-    } catch {
-      document.getElementById("timezone-info").textContent = currentTz;
-    }
-  }
-  update();
-  setInterval(update, 1000);
+  } catch { /* stays offline */ }
+  wxBusy = false;
+  renderSky();
 }
 
-function renderDateHierarchy() {
-  const now = new Date();
-  const container = document.getElementById("date-hierarchy");
-  container.innerHTML = "";
+/* ---------- Today: 1-3-5 ---------- */
 
-  let year, quarter, week, dayOfYear, fullDate, weekday, local;
-
-  try {
-    year = new Intl.DateTimeFormat("en", { timeZone: currentTz, year: "numeric" }).format(now);
-    local = new Date(now.toLocaleString("en-US", { timeZone: currentTz }));
-    const month = local.getMonth() + 1; // 1-12
-
-    if (settings.quarterCycle === "financial") {
-      const start = settings.fyStartMonth || 4;
-      let offsetMonth = month - start + 1;
-      if (offsetMonth <= 0) offsetMonth += 12;
-      quarter = Math.ceil(offsetMonth / 3);
-      // Adjust year label if needed (optional refinement)
-    } else {
-      quarter = Math.ceil(month / 3);
-    }
-
-    week = getISOWeek(local);
-    dayOfYear = getDayOfYear(local);
-    fullDate = new Intl.DateTimeFormat("en-GB", {
-      timeZone: currentTz,
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(now);
-    weekday = new Intl.DateTimeFormat("en", { timeZone: currentTz, weekday: "long" }).format(now);
-  } catch (e) {
-    year = quarter = week = dayOfYear = fullDate = weekday = "—";
-  }
-
-  const items = [];
-  const display = settings.dateDisplay || {};
-
-  if (display.year !== false) items.push({ label: "Year", value: year });
-  if (display.quarter !== false) items.push({ label: "Quarter", value: `Q${quarter}` });
-  if (display.week !== false) items.push({ label: "ISO Week", value: week });
-  if (display.dayofyear !== false) {
-    const y = local ? local.getFullYear() : NaN;
-    const daysInYear = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
-    items.push({ label: "Day of Year", value: `${dayOfYear} / ${daysInYear}` });
-  }
-  if (display.date !== false) items.push({ label: "Date", value: fullDate });
-  if (display.weekday !== false) items.push({ label: "Weekday", value: weekday });
-
-  if (display.daysremaining !== false && local) {
-    const endOfYear = new Date(local.getFullYear(), 11, 31);
-    const remaining = Math.ceil((endOfYear - local) / 86400000);
-    items.push({ label: "Days Remaining", value: remaining > 0 ? remaining : 0 });
-  }
-
-  // Single-line highlighted block
-  items.forEach(item => {
-    const div = document.createElement("div");
-    div.className = "date-item";
-    div.innerHTML = `<span class="label">${item.label}</span><span class="value">${item.value}</span>`;
-    container.appendChild(div);
-  });
-
-  // Re-apply numbers font to newly created values
-  document.querySelectorAll(".date-item .value").forEach(el => {
-    el.style.fontFamily = settings.fontNumbers ? `"${settings.fontNumbers}", monospace` : "inherit";
-  });
+function tierHTML(list, n) {
+  const word = n === "t3" ? "Major" : "Small";
+  return list.map((x, i) => `<div class="task ${x.d ? "done" : ""}"><input type="checkbox" data-l="${n}" data-i="${i}" ${x.d ? "checked" : ""} aria-label="Mark ${word.toLowerCase()} task ${i + 1} done"><input type="text" class="ti" data-e="${n}" data-i="${i}" value="${esc(x.t)}" placeholder="${word} task ${i + 1}" aria-label="${word} task ${i + 1}" autocomplete="off"></div>`).join("");
 }
-
-function getISOWeek(date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
-  const week1 = new Date(d.getFullYear(), 0, 4);
-  return 1 + Math.round(((d - week1) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
-}
-
-function getDayOfYear(date) {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const diff = date - start;
-  return Math.floor(diff / 86400000);
-}
-
-async function loadTasksAndJournal() {
-  // Saved to both local (always) and sync (when it fits); use the newer copy.
-  const keys = ["tasks", "journal", "savedAt", "tasksDate"];
-  const [syncData, localData] = await Promise.all([
-    chrome.storage.sync.get(keys),
-    chrome.storage.local.get(keys)
-  ]);
-  const data = (syncData.savedAt || 0) >= (localData.savedAt || 0) && (syncData.tasks || syncData.journal)
-    ? syncData
-    : localData;
-  // Optional daily reset of tasks (journal is kept)
-  if (settings.resetTasksDaily && data.tasksDate && data.tasksDate !== getTodayKey()) {
-    data.tasks = null;
-  }
-  if (data.tasks) {
-    document.getElementById("task-1").value = data.tasks.important || "";
-    document.querySelectorAll(".major").forEach((el, i) => el.value = data.tasks.major?.[i] || "");
-    document.querySelectorAll(".small").forEach((el, i) => el.value = data.tasks.small?.[i] || "");
-  }
-  renderJournalFields(data.journal || {});
-}
-
-function renderJournalFields(saved = {}) {
-  const section = document.getElementById("journal-section");
-  section.innerHTML = "";
-  const titles = settings.journalTitles || ["Affirmation", "Reflection", "", "", ""];
-
-  titles.forEach((title, index) => {
-    if (!title) return;
-    const field = document.createElement("div");
-    field.className = "journal-field";
-    field.innerHTML = `
-      <label>${title}</label>
-      <textarea id="journal-${index}" data-index="${index}" placeholder="Write here..."></textarea>
-    `;
-    section.appendChild(field);
-    const textarea = field.querySelector("textarea");
-    textarea.value = saved[index] || "";
-    textarea.addEventListener("input", debounce(saveTasksAndJournal, 500));
-  });
-}
-
-function setupEventListeners() {
-  const motivateBtn = document.getElementById("motivate-btn");
-  if (motivateBtn) {
-    const phrases = [
-      "Make today count",
-      "Begin with intention",
-      "One step at a time",
-      "This moment is yours",
-      "Progress over perfection"
-    ];
-    let idx = 0;
-    motivateBtn.addEventListener("click", () => {
-      idx = (idx + 1) % phrases.length;
-      motivateBtn.textContent = phrases[idx];
-      const firstTask = document.getElementById("task-1");
-      if (firstTask) firstTask.focus();
-    });
-  }
-
-  document.getElementById("timezone-select").addEventListener("change", (e) => {
-    currentTz = e.target.value;
-    renderDateHierarchy();
-  });
-
-  document.getElementById("set-default-tz").addEventListener("click", async () => {
-    await chrome.storage.sync.set({ defaultTimezone: currentTz });
-    alert("Default time zone saved.");
-  });
-
-  document.getElementById("open-settings").addEventListener("click", () => {
-    chrome.runtime.openOptionsPage();
-  });
-
-  document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
-  applySavedTheme();
-
-  const saveDebounced = debounce(saveTasksAndJournal, 500);
-  document.querySelectorAll(".task-input").forEach(el => {
-    el.addEventListener("input", saveDebounced);
-  });
-  // Journal textareas are wired inside renderJournalFields
-}
-
-async function saveTasksAndJournal() {
-  const tasks = {
-    important: document.getElementById("task-1").value,
-    major: Array.from(document.querySelectorAll(".major")).map(el => el.value),
-    small: Array.from(document.querySelectorAll(".small")).map(el => el.value)
-  };
-  const journal = {};
-  document.querySelectorAll("#journal-section textarea").forEach(el => {
-    const idx = el.dataset.index;
-    journal[idx] = el.value;
-  });
-  const payload = { tasks, journal, savedAt: Date.now(), tasksDate: getTodayKey() };
-  const status = document.getElementById("sync-status");
-  await chrome.storage.local.set(payload);
-  try {
-    // chrome.storage.sync limits each item to ~8 KB; long journals fall back to local only
-    await chrome.storage.sync.set(payload);
-    status.textContent = "Synced";
-  } catch (e) {
-    status.textContent = "Saved locally (too large to sync)";
-    status.title = String(e && e.message || e);
+function sums() {
+  for (const [n, el] of [["t3", "#s3"], ["t5", "#s5"]]) {
+    const list = DB.today[n];
+    $(el).textContent = `${list.filter(x => x.d && x.t.trim()).length}/${list.filter(x => x.t.trim()).length} done`;
   }
 }
-
-async function applySavedTheme() {
-  const data = await chrome.storage.sync.get({ theme: "dark" });
-  const theme = data.theme === "light" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", theme);
-  document.getElementById("theme-toggle").textContent = theme === "light" ? "☾" : "☀";
+function renderTasks() {
+  const t = DB.today;
+  const t1 = $("#t1");
+  if (document.activeElement !== t1) t1.value = t.one.t;
+  $("#c1").checked = t.one.d;
+  $("#oneBox").classList.toggle("done", t.one.d);
+  $("#l3").innerHTML = tierHTML(t.t3, "t3");
+  $("#l5").innerHTML = tierHTML(t.t5, "t5");
+  sums();
+  $("#pc").textContent = DB.pending.length ? "(" + DB.pending.length + ")" : "";
 }
 
-async function toggleTheme() {
-  const current = document.documentElement.getAttribute("data-theme") || "dark";
-  const next = current === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  document.getElementById("theme-toggle").textContent = next === "light" ? "☾" : "☀";
-  await chrome.storage.sync.set({ theme: next });
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.id === "t1") { DB.today.one.t = el.value; recordDone(); changed(); return; }
+  const n = el.dataset.e;
+  if (n) { DB.today[n][el.dataset.i].t = el.value; sums(); recordDone(); changed(); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "c1") {
+    DB.today.one.d = el.checked;
+    $("#oneBox").classList.toggle("done", el.checked);
+    if (el.checked) { $("#oneBox").classList.add("flash"); setTimeout(() => $("#oneBox").classList.remove("flash"), 700); }
+    recordDone(); changed(); renderWeeks(); return;
+  }
+  const l = el.dataset.l;
+  if (l) { DB.today[l][el.dataset.i].d = el.checked; el.closest(".task").classList.toggle("done", el.checked); sums(); recordDone(); changed(); renderWeeks(); }
+});
+// Enter moves to the next task.
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.target.id === "t1" || e.target.classList.contains("ti"))) {
+    e.preventDefault();
+    const all = $$("#t1, .tiers details:not([hidden]) .ti").filter(x => x.offsetParent !== null);
+    const i = all.indexOf(e.target);
+    (all[i + 1] || all[0]).focus();
+  }
+});
+
+/* ---------- Daily ritual and tide rings ---------- */
+
+function renderRings() {
+  const r = ringsOf(rec());
+  let s = "";
+  RINGS.forEach(([k, , , c], i) => {
+    const rad = 50 - i * 14;
+    s += `<circle cx="60" cy="60" r="${rad}" fill="none" stroke="var(--line)" stroke-width="10"/>` + (r[k] ? `<circle cx="60" cy="60" r="${rad}" fill="none" stroke="${c}" stroke-width="10"/>` : "");
+  });
+  const n = Object.values(r).filter(Boolean).length;
+  s += `<text x="60" y="66" text-anchor="middle" style="font-family:var(--fd)" font-size="18" fill="var(--ink)">${n}/3</text>`;
+  $("#ringsvg").innerHTML = s;
+  [["rise", "#bAff"], ["high", "#bChk"], ["ebb", "#bRef"]].forEach(([k, id]) => $(id).classList.toggle("on", r[k]));
+  $("#rl").innerHTML = RINGS.map(([k, n, d, c]) => `<button type="button" data-ring="${k}"><span class="dot" style="background:${r[k] ? c : "transparent"};border:2px solid ${c}"></span><span><b>${n}</b><br><span style="color:var(--soft)">${d}</span></span></button>`).join("");
 }
 
-function debounce(fn, delay) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), delay);
+function ringClick(e) {
+  const b = e.target.closest("[data-ring]");
+  if (!b) return;
+  ({ rise: openAffirm, high: openCheck, ebb: openReflect })[b.dataset.ring]();
+}
+$("#rl").addEventListener("click", ringClick);
+$(".acts").addEventListener("click", ringClick);
+
+function afterRitual() { changed(); renderRings(); renderSky(); renderWeeks(); }
+
+function openAffirm() {
+  modal("Rising tide", "Start the stack: one line for who you are today.", `<textarea id="ta" aria-label="Affirmation" placeholder="I finish what I start.">${esc(rec().aff || "")}</textarea>`,
+    [{ l: "Later", f: () => {} }, { l: "Save affirmation", pri: 1, f: () => { rec().aff = $("#ta").value; afterRitual(); } }]);
+}
+function openCheck() {
+  let pick = rec().feel || "";
+  const chips = () => Object.values(FEELINGS).map(r => `<div class="frow">${r.map(f => `<button type="button" class="fchip" data-f="${f}" aria-pressed="${f === pick}">${f}</button>`).join("")}</div>`).join("");
+  modal("Check in", "How are you feeling right now? There is no right answer.",
+    `<div id="fc" role="group" aria-label="Feelings">${chips()}</div><textarea id="ta" aria-label="Note" placeholder="How is the day going so far? (optional)">${esc(rec().feelNote || "")}</textarea><p id="heard" class="heard" aria-live="polite">${pick ? esc(HEARD[pick]) : ""}</p>`,
+    [{ l: "Later", f: () => {} }, { l: "Save check-in", pri: 1, f: () => { const r = rec(); r.feel = pick; r.feelNote = $("#ta").value; afterRitual(); } }]);
+  $("#fc").onclick = e => {
+    const b = e.target.closest("[data-f]");
+    if (!b) return;
+    pick = pick === b.dataset.f ? "" : b.dataset.f;
+    $("#fc").innerHTML = chips();
+    $("#heard").textContent = pick ? HEARD[pick] : "";
+    const again = $(`#fc [data-f="${b.dataset.f}"]`); if (again) again.focus();
   };
 }
-
-async function loadEnvironment() {
-  const section = document.getElementById("weather-section");
-  const content = document.getElementById("weather-content");
-  const env = settings.envDisplay || {};
-  if (!env.weather && !env.season && !env.solstice && !env.moon && !env.daylight) return;
-
-  section.style.display = "flex";
-  content.innerHTML = "";
-
-  // Use the wall-clock date in the selected time zone
-  const now = getZonedNow();
-
-  // Single balanced grid of all cards
-  content.innerHTML = "";
-  // Neutral title that works in any weather
-  const title = document.createElement("h2");
-  title.textContent = "Today";
-  content.parentElement.insertBefore(title, content);
-
-  // Order: Season, Weather, Daylight, Next Event, Moon
-  if (env.season) {
-    // Meteorological seasons; shift by 6 months for the southern hemisphere
-    const month = (now.getMonth() + (settings.hemisphere === "south" ? 6 : 0)) % 12;
-    const seasons = ["Winter", "Winter", "Spring", "Spring", "Spring", "Summer", "Summer", "Summer", "Autumn", "Autumn", "Autumn", "Winter"];
-    const icons = ["❄️", "❄️", "🌸", "🌸", "🌸", "☀️", "☀️", "☀️", "🍂", "🍂", "🍂", "❄️"];
-    content.insertAdjacentHTML("beforeend", `<div class="env-card"><div class="icon">${icons[month]}</div><div class="title">Season</div><div class="value">${seasons[month]}</div></div>`);
-  }
-  if (env.weather) {
-    content.insertAdjacentHTML("beforeend", `<div class="env-card" id="weather-card"><div class="icon">🌡️</div><div class="title">Weather</div><div class="value">Loading…</div></div>`);
-  }
-  if (env.daylight) {
-    content.insertAdjacentHTML("beforeend", `<div class="env-card" id="daylight-card"><div class="icon">🌅</div><div class="title">Daylight</div><div class="value">Loading…</div></div>`);
-  }
-  if (env.solstice) {
-    const next = getNextSolsticeEquinox(now);
-    content.insertAdjacentHTML("beforeend", `<div class="env-card"><div class="icon">🌗</div><div class="title">Next Astronomical Event</div><div class="value">${next.name}<br><span style="font-size:0.8em;opacity:0.85">${next.days} days</span></div></div>`);
-  }
-  if (env.moon) {
-    const moon = getMoonPhase(now);
-    content.insertAdjacentHTML("beforeend", `<div class="env-card"><div class="icon">${moon.icon}</div><div class="title">Moon Phase</div><div class="value">${moon.name}</div></div>`);
-  }
-
-  if (env.weather || env.daylight) {
-    await loadWeatherAndDaylight(env);
-  }
+function openReflect() {
+  modal("Ebb tide", "Close the day. What went well, and what will you carry into tomorrow?", `<textarea id="ta" aria-label="Reflection">${esc(rec().ref || "")}</textarea>`,
+    [{ l: "Later", f: () => {} }, { l: "Save reflection", pri: 1, f: () => { rec().ref = $("#ta").value; afterRitual(); } }]);
 }
 
-function getNextSolsticeEquinox(date) {
-  const year = date.getFullYear();
-  const events = [
-    { name: "March Equinox", date: new Date(year, 2, 20) },
-    { name: "June Solstice", date: new Date(year, 5, 21) },
-    { name: "September Equinox", date: new Date(year, 8, 22) },
-    { name: "December Solstice", date: new Date(year, 11, 21) },
-    { name: "March Equinox", date: new Date(year + 1, 2, 20) }
-  ];
-  const next = events.find(e => e.date > date) || events[0];
-  const days = Math.ceil((next.date - date) / 86400000);
-  return { name: next.name, days };
+/* ---------- Week view ---------- */
+
+function dayMark(d, todayD) {
+  const k = keyOf(d), r = DB.days[k];
+  if (+d === +todayD) { const n = ringCount(rec()); return `<polygon points="11,2 20,19 2,19" fill="var(--coral)" opacity="${.4 + .2 * n}"/>`; }
+  if (d > todayD) return `<circle cx="11" cy="11" r="8" fill="none" stroke="var(--faint)" stroke-width="1.5"/>`;
+  const n = ringCount(r);
+  if (n === 3) return `<circle cx="11" cy="11" r="9" fill="var(--sea)"/>`;
+  if (n) return `<circle cx="11" cy="11" r="9" fill="none" stroke="var(--sea)" stroke-width="1.5"/><circle cx="11" cy="11" r="${3 + n * 2}" fill="var(--sea)"/>`;
+  return `<circle cx="11" cy="11" r="2.5" fill="var(--faint)"/>`;
 }
 
-function getMoonPhase(date) {
-  const phases = [
-    { name: "New Moon", icon: "🌑" },
-    { name: "Waxing Crescent", icon: "🌒" },
-    { name: "First Quarter (Waxing)", icon: "🌓" },
-    { name: "Waxing Gibbous", icon: "🌔" },
-    { name: "Full Moon", icon: "🌕" },
-    { name: "Waning Gibbous", icon: "🌖" },
-    { name: "Last Quarter (Waning)", icon: "🌗" },
-    { name: "Waning Crescent", icon: "🌘" }
-  ];
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const c = Math.floor(365.25 * year);
-  const e = Math.floor(30.6 * month);
-  const jd = c + e + day - 694039.09;
-  const phase = Math.floor((jd % 29.53058867) / 29.53058867 * 8);
-  return phases[phase % 8];
-}
+function weekStart(d, sun0) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (sun0 ? x.getDay() : (x.getDay() + 6) % 7)); return x; }
 
-async function loadWeatherAndDaylight(env) {
-  const weatherCard = document.getElementById("weather-card");
-  const daylightCard = document.getElementById("daylight-card");
-
-  async function updateCards(lat, lon) {
-    try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto`;
-      const res = await fetch(url);
-      const data = await res.json();
-
-      if (env.weather && weatherCard && data.current) {
-        const temp = Math.round(data.current.temperature_2m);
-        const desc = weatherCodeToText(data.current.weather_code);
-        weatherCard.querySelector(".value").textContent = `${temp}°C · ${desc}`;
-      }
-      if (env.daylight && daylightCard && data.daily) {
-        const sunrise = data.daily.sunrise[0].slice(11, 16);
-        const sunset = data.daily.sunset[0].slice(11, 16);
-        daylightCard.querySelector(".value").textContent = `${sunrise} – ${sunset}`;
-      }
-    } catch {
-      if (weatherCard) weatherCard.querySelector(".value").textContent = "Unavailable";
-      if (daylightCard) daylightCard.querySelector(".value").textContent = "Unavailable";
+function renderWeeks() {
+  const s = DB.settings, today = dateOfKey(DB.today.date), st0 = weekStart(today, s.sun0);
+  let h = "<span></span>" + (s.sun0 ? ["S", "M", "T", "W", "T", "F", "S"] : ["M", "T", "W", "T", "F", "S", "S"]).map(x => `<span aria-hidden="true">${x}</span>`).join("");
+  for (let w = -2; w <= 2; w++) {
+    const st = addDays(st0, (w + UI.weekOff) * 7);
+    const wn = isoWeek(s.sun0 ? addDays(st, 1) : st);
+    h += `<div class="wk ${w + UI.weekOff === 0 ? "cur" : ""}"><span class="wn cell">W${wn}</span>`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(st, i);
+      h += `<span class="cell" tabindex="0" data-d="${keyOf(d)}" aria-label="${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}"><svg viewBox="0 0 22 22" aria-hidden="true">${dayMark(d, today)}</svg></span>`;
     }
+    h += "</div>";
   }
-
-  function weatherCodeToText(code) {
-    // WMO weather interpretation codes (Open-Meteo)
-    const map = {
-      0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-      45: "Fog", 48: "Rime fog",
-      51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-      56: "Freezing drizzle", 57: "Freezing drizzle",
-      61: "Light rain", 63: "Rain", 65: "Heavy rain",
-      66: "Freezing rain", 67: "Freezing rain",
-      71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
-      80: "Rain showers", 81: "Rain showers", 82: "Violent showers",
-      85: "Snow showers", 86: "Heavy snow showers",
-      95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail"
-    };
-    return map[code] || "Mixed";
-  }
-
-  // Prefer saved city
-  if (settings.weatherCity) {
-    try {
-      const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(settings.weatherCity)}&count=1`);
-      const geoData = await geo.json();
-      if (geoData.results?.[0]) {
-        const r = geoData.results[0];
-        await updateCards(r.latitude, r.longitude);
-        return;
-      }
-    } catch {}
-  }
-
-  // Fallback to browser location
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      pos => updateCards(pos.coords.latitude, pos.coords.longitude),
-      () => {
-        if (weatherCard) weatherCard.querySelector(".value").textContent = "Set city in Settings";
-        if (daylightCard) daylightCard.querySelector(".value").textContent = "Set city in Settings";
-      },
-      { timeout: 8000 }
-    );
-  } else {
-    if (weatherCard) weatherCard.querySelector(".value").textContent = "Set city in Settings";
-    if (daylightCard) daylightCard.querySelector(".value").textContent = "Set city in Settings";
-  }
+  $("#grid").innerHTML = h;
 }
+$("#up").onclick = () => { UI.weekOff--; renderWeeks(); };
+$("#down").onclick = () => { UI.weekOff++; renderWeeks(); };
 
-// (old function body removed below)
-function renderWidgets() {
-  const container = document.getElementById("widgets-container");
-  container.innerHTML = "";
-
-  if (settings.widgets.currency) container.appendChild(createCurrencyWidget());
-  if (settings.widgets.calculator) container.appendChild(createCalculatorWidget());
-  if (settings.widgets.units) container.appendChild(createUnitsWidget());
-
-  if (container.children.length === 0) {
-    container.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No widgets enabled. Open Settings to add some.</p>`;
-  }
-}
-
-function getCurrencyList() {
-  const list = (settings.currShortlist || "").split("\n").map(s => s.trim().toUpperCase()).filter(Boolean);
-  return list.length ? list : ["USD", "EUR", "GBP", "INR", "JPY", "AUD"];
-}
-
-function createCurrencyWidget() {
-  const card = document.createElement("div");
-  card.className = "widget-card";
-  const currencies = getCurrencyList();
-  const fromOptions = currencies.map(c => `<option value="${c}" ${c === settings.currFromDefault ? "selected" : ""}>${c}</option>`).join("");
-  const toOptions = currencies.map(c => `<option value="${c}" ${c === settings.currToDefault ? "selected" : ""}>${c}</option>`).join("");
-
-  card.innerHTML = `
-    <h4>Currency Converter</h4>
-    <input type="number" id="curr-amount" placeholder="Amount" style="width:100%;margin-bottom:0.5rem;">
-    <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;">
-      <select id="curr-from">${fromOptions}</select>
-      <select id="curr-to">${toOptions}</select>
-    </div>
-    <button id="curr-convert" class="btn-small">Convert</button>
-    <div id="curr-result" style="margin-top:0.5rem;font-weight:500;"></div>
-  `;
-  setTimeout(() => {
-    card.querySelector("#curr-convert").addEventListener("click", async () => {
-      const amount = parseFloat(card.querySelector("#curr-amount").value);
-      const from = card.querySelector("#curr-from").value;
-      const to = card.querySelector("#curr-to").value;
-      if (!amount) return;
-      try {
-        const res = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
-        const data = await res.json();
-        const rate = data.rates[to];
-        const result = (amount * rate).toFixed(2);
-        card.querySelector("#curr-result").textContent = `${amount} ${from} = ${result} ${to}`;
-      } catch {
-        card.querySelector("#curr-result").textContent = "Rate unavailable";
-      }
-    });
-  }, 0);
-  return card;
-}
-
-function createCalculatorWidget() {
-  const card = document.createElement("div");
-  card.className = "widget-card";
-  card.innerHTML = `
-    <h4>Scientific Calculator</h4>
-    <input id="calc-display" style="width:100%;margin-bottom:0.5rem;text-align:right;font-size:1.1rem;" placeholder="Type expression (e.g. 2+3*4 or sin(30))">
-    <div class="calc-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.3rem;">
-      <button class="calc-btn">7</button><button class="calc-btn">8</button><button class="calc-btn">9</button><button class="calc-btn">/</button>
-      <button class="calc-btn">4</button><button class="calc-btn">5</button><button class="calc-btn">6</button><button class="calc-btn">*</button>
-      <button class="calc-btn">1</button><button class="calc-btn">2</button><button class="calc-btn">3</button><button class="calc-btn">-</button>
-      <button class="calc-btn">0</button><button class="calc-btn">.</button><button class="calc-btn">C</button><button class="calc-btn">+</button>
-      <button class="calc-btn">(</button><button class="calc-btn">)</button><button class="calc-btn">√</button><button class="calc-btn">=</button>
-      <button class="calc-btn">sin</button><button class="calc-btn">cos</button><button class="calc-btn">tan</button><button class="calc-btn">π</button>
-    </div>
-    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem;">Keyboard supported. Trig uses degrees: sin(30) = 0.5. Also ^, log, ln. Enter to calculate.</p>
-  `;
-  setTimeout(() => {
-    const display = card.querySelector("#calc-display");
-
-    // Safe expression parser (no eval/Function, which MV3 CSP blocks).
-    // Supports + - * / ^ %, parentheses, π, e, √, sin/cos/tan (degrees), log, ln.
-    function evaluate(expr) {
-      if (!expr || !expr.trim()) return "";
-      try {
-        const result = parseExpression(expr);
-        if (typeof result !== "number" || !isFinite(result)) throw new Error();
-        return String(Math.round(result * 1e10) / 1e10); // clean floating point
-      } catch {
-        return "Error";
-      }
+const tip = $("#tip");
+function dayTip(el) {
+  const k = el.dataset.d, d = dateOfKey(k), today = dateOfKey(DB.today.date), hide = DB.settings.hideJournal;
+  let h = `<b>${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}</b><br>`;
+  if (d > today) h += "Ahead. Nothing planned yet.";
+  else {
+    const r = DB.days[k] || {}, rg = ringsOf(r), n = ringCount(r);
+    const parts = [rg.rise && "Affirm", rg.high && "Check-in", rg.ebb && "Reflect"].filter(Boolean);
+    h += n ? `Tide rings: ${n}/3 (${parts.join(", ")})<br>` : "A quiet day: no affirmation, check-in or reflection.<br>";
+    if (hide && n) h += "<i>Journal hidden</i><br>";
+    else {
+      if (rg.rise) h += `Affirmation: ${esc(r.aff)}<br>`;
+      if (rg.high) h += `Feeling: ${esc(r.feel || "(note only)")}${r.feelNote && r.feelNote.trim() ? " · " + esc(r.feelNote) : ""}<br>`;
+      if (rg.ebb) h += `Reflection: ${esc(r.ref)}<br>`;
     }
+    const done = (r.done || []).concat(r.doneArchive || []);
+    h += done.length ? `Done: ${done.map(esc).join(", ")}` : (n ? "" : "Nothing recorded, and that's okay.");
+  }
+  tip.innerHTML = h;
+  tip.style.display = "block";
+  const o = el.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(o.left, innerWidth - 290)) + "px";
+  const below = o.bottom + 6, th = tip.offsetHeight;
+  tip.style.top = (below + th > innerHeight ? Math.max(8, o.top - th - 6) : below) + "px";
+}
+const hideTip = () => tip.style.display = "none";
+$("#grid").addEventListener("mouseover", e => { const c = e.target.closest("[data-d]"); c ? dayTip(c) : hideTip(); });
+$("#grid").addEventListener("focusin", e => { const c = e.target.closest("[data-d]"); if (c) dayTip(c); });
+$("#grid").addEventListener("mouseleave", hideTip);
+$("#grid").addEventListener("focusout", hideTip);
+$("#grid").addEventListener("keydown", e => {
+  const c = e.target.closest("[data-d]");
+  if (!c) return;
+  const cells = $$("#grid [data-d]"), i = cells.indexOf(c);
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (step && cells[i + step]) { e.preventDefault(); cells[i + step].focus(); }
+});
+$("#hide").addEventListener("change", e => { DB.settings.hideJournal = e.target.checked; hideTip(); save(); if (typeof renderSettings === "function") renderSettings(); });
 
-    function parseExpression(input) {
-      const src = input.replace(/\s+/g, "").replace(/×/g, "*").replace(/÷/g, "/");
-      let pos = 0;
-      const toRad = x => x * Math.PI / 180;
-      const funcs = {
-        sin: x => Math.sin(toRad(x)),
-        cos: x => Math.cos(toRad(x)),
-        tan: x => {
-          if (Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) throw new Error("undefined");
-          return Math.tan(toRad(x));
-        },
-        log: Math.log10,
-        ln: Math.log,
-        sqrt: Math.sqrt,
-        "√": Math.sqrt
-      };
+/* ---------- Pending drawer ---------- */
 
-      const peek = () => src[pos];
-      const expect = ch => { if (src[pos] !== ch) throw new Error("expected " + ch); pos++; };
-
-      // expr := term (('+'|'-') term)*
-      function parseSum() {
-        let v = parseTerm();
-        while (peek() === "+" || peek() === "-") {
-          const op = src[pos++];
-          const r = parseTerm();
-          v = op === "+" ? v + r : v - r;
-        }
-        return v;
-      }
-      // term := unary (('*'|'/'|'%') unary | implicit-multiply)*
-      function parseTerm() {
-        let v = parseUnary();
-        for (;;) {
-          const c = peek();
-          if (c === "*" || c === "/" || c === "%") {
-            pos++;
-            const r = parseUnary();
-            v = c === "*" ? v * r : c === "/" ? v / r : v % r;
-          } else if (c !== undefined && /[(\dπ√a-z.]/i.test(c)) {
-            v *= parseUnary(); // e.g. 2π, 3(4+1)
-          } else {
-            return v;
-          }
-        }
-      }
-      // unary := ('+'|'-') unary | power
-      function parseUnary() {
-        if (peek() === "-") { pos++; return -parseUnary(); }
-        if (peek() === "+") { pos++; return parseUnary(); }
-        return parsePower();
-      }
-      // power := primary ('^' unary)?   (right-associative)
-      function parsePower() {
-        const base = parsePrimary();
-        if (peek() === "^") { pos++; return Math.pow(base, parseUnary()); }
-        return base;
-      }
-      function parsePrimary() {
-        const c = peek();
-        if (c === "(") { pos++; const v = parseSum(); expect(")"); return v; }
-        if (c === "π") { pos++; return Math.PI; }
-        if (c === "√") { pos++; return funcs["√"](parsePrimaryOrUnaryArg()); }
-        const num = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(src.slice(pos));
-        if (num) { pos += num[0].length; return parseFloat(num[0]); }
-        const word = /^[a-z]+/i.exec(src.slice(pos));
-        if (word) {
-          const name = word[0].toLowerCase();
-          pos += word[0].length;
-          if (name === "pi") return Math.PI;
-          if (name === "e") return Math.E;
-          if (!funcs[name]) throw new Error("unknown " + name);
-          return funcs[name](parsePrimaryOrUnaryArg());
-        }
-        throw new Error("unexpected " + c);
-      }
-      function parsePrimaryOrUnaryArg() {
-        if (peek() === "(") { pos++; const v = parseSum(); expect(")"); return v; }
-        return parseUnary();
-      }
-
-      const value = parseSum();
-      if (pos !== src.length) throw new Error("unexpected " + src[pos]);
-      return value;
-    }
-
-    function insert(text) {
-      const start = display.selectionStart;
-      const end = display.selectionEnd;
-      const value = display.value;
-      display.value = value.slice(0, start) + text + value.slice(end);
-      display.selectionStart = display.selectionEnd = start + text.length;
-      display.focus();
-    }
-
-    card.querySelectorAll(".calc-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const val = btn.textContent;
-        if (val === "C") {
-          display.value = "";
-        } else if (val === "=") {
-          display.value = evaluate(display.value);
-        } else if (val === "sin" || val === "cos" || val === "tan" || val === "√") {
-          insert(val + "(");
-        } else if (val === "π") {
-          insert("π");
-        } else {
-          insert(val);
-        }
-      });
-    });
-
-    display.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        display.value = evaluate(display.value);
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        display.value = "";
-      }
-    });
-  }, 0);
-  return card;
+function renderPending() {
+  const key = DB.today.date;
+  $("#plist").innerHTML = DB.pending.map((p, i) => {
+    const left = PENDING_DAYS - Math.max(0, daysBetween(p.since, key));
+    return `<div class="pend"><div>${esc(p.t)}</div><small class="${left <= 1 ? "soon" : ""}">${left <= 1 ? "Leaves tomorrow" : "Leaves in " + left + " days"}</small><div class="pick" role="group" aria-label="Bring back as">${["1", "3", "5"].map(t => `<button type="button" data-p="${i}" data-t="${t}" aria-label="Bring back into your ${t}">${t}</button>`).join("")}</div></div>`;
+  }).join("") || '<p class="note">Nothing pending. A clean slate.</p>';
+  $("#pc").textContent = DB.pending.length ? "(" + DB.pending.length + ")" : "";
 }
 
-function createUnitsWidget() {
-  const card = document.createElement("div");
-  card.className = "widget-card";
-  card.innerHTML = `
-    <h4>Unit Converter</h4>
-    <select id="unit-category" style="width:100%;margin-bottom:0.5rem;">
-      <option value="length">Length</option>
-      <option value="weight">Weight</option>
-      <option value="temperature">Temperature</option>
-    </select>
-    <input type="number" id="unit-value" placeholder="Value" style="width:100%;margin-bottom:0.5rem;">
-    <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;">
-      <select id="unit-from"></select>
-      <select id="unit-to"></select>
-    </div>
-    <div id="unit-result" style="font-weight:500;min-height:1.4em;"></div>
-  `;
-
-  const units = {
-    length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.34, ft: 0.3048, in: 0.0254 },
-    weight: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.453592, oz: 0.0283495 },
-    temperature: { C: "C", F: "F", K: "K" }
-  };
-
-  function populateUnits() {
-    const cat = card.querySelector("#unit-category").value;
-    const fromSel = card.querySelector("#unit-from");
-    const toSel = card.querySelector("#unit-to");
-    fromSel.innerHTML = toSel.innerHTML = "";
-    Object.keys(units[cat]).forEach(u => {
-      fromSel.innerHTML += `<option value="${u}">${u}</option>`;
-      toSel.innerHTML += `<option value="${u}">${u}</option>`;
-    });
-  }
-
-  function convert() {
-    const cat = card.querySelector("#unit-category").value;
-    const val = parseFloat(card.querySelector("#unit-value").value);
-    const from = card.querySelector("#unit-from").value;
-    const to = card.querySelector("#unit-to").value;
-    if (isNaN(val)) {
-      card.querySelector("#unit-result").textContent = "";
-      return;
-    }
-    let result;
-    if (cat === "temperature") {
-      let celsius;
-      if (from === "C") celsius = val;
-      else if (from === "F") celsius = (val - 32) * 5/9;
-      else celsius = val - 273.15;
-      if (to === "C") result = celsius;
-      else if (to === "F") result = celsius * 9/5 + 32;
-      else result = celsius + 273.15;
-    } else {
-      const base = val * units[cat][from];
-      result = base / units[cat][to];
-    }
-    card.querySelector("#unit-result").textContent = `${val} ${from} = ${result.toFixed(4)} ${to}`;
-  }
-
-  setTimeout(() => {
-    populateUnits();
-    card.querySelector("#unit-category").addEventListener("change", () => { populateUnits(); convert(); });
-    card.querySelector("#unit-value").addEventListener("input", convert);
-    card.querySelector("#unit-from").addEventListener("change", convert);
-    card.querySelector("#unit-to").addEventListener("change", convert);
-  }, 0);
-
-  return card;
+// A task taken out of today: finished ones stay counted as done, open ones go back to Pending.
+function sendBack(task) {
+  if (!task.t.trim()) return;
+  if (task.d) { const r = rec(); (r.doneArchive = r.doneArchive || []).push(task.t.trim()); }
+  else DB.pending.push({ t: task.t.trim(), since: DB.today.date });
 }
+
+$("#plist").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]");
+  if (!b) return;
+  const i = +b.dataset.p, tier = b.dataset.t, task = DB.pending[i];
+  const done = () => { recordDone(); changed(); renderTasks(); renderPending(); renderWeeks(); };
+  const take = () => DB.pending.splice(DB.pending.indexOf(task), 1);
+  if (tier === "1") {
+    const cur = DB.today.one;
+    const place1 = () => { take(); sendBack(cur); DB.today.one = { t: task.t, d: false }; done(); };
+    if (!cur.t.trim()) { place1(); return; }
+    modal("Swap your 1?", cur.d ? `"${cur.t}" is done and stays counted.` : `"${cur.t}" will go back to Pending.`, "", [{ l: "Cancel", f: () => {} }, { l: "Make it my 1", pri: 1, f: place1 }]);
+    return;
+  }
+  const n = tier === "3" ? "t3" : "t5", list = DB.today[n];
+  const place = j => { take(); sendBack(list[j]); list[j] = { t: task.t, d: false }; done(); };
+  const free = list.findIndex(x => !x.t.trim());
+  if (free >= 0) { place(free); return; }
+  modal(`Your ${tier} is full`, "Choose one to swap out. Open tasks go back to Pending, done ones stay counted. Nothing is deleted.", "",
+    list.map((x, j) => ({ l: x.t + (x.d ? " (done)" : ""), f: () => place(j) })).concat([{ l: "Cancel", f: () => {} }]));
+});
+
+/* ---------- Drawers and wiring ---------- */
+
+$("#openPend").onclick = () => { renderPending(); openDrawer("pend"); };
+$("#openTools").onclick = () => { renderTools(); openDrawer("tools"); };
+$("#openSet").onclick = () => { renderSettings(); openDrawer("set"); };
+document.addEventListener("click", e => { if (e.target.closest("[data-close]")) openDrawer(""); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("#modal").classList.contains("open")) closeModal();
+  else openDrawer("");
+});
+$("#lens").onclick = () => { UI.lens = (UI.lens + 1) % LENS_NAMES.length; renderSky(); };
+document.addEventListener("click", e => {
+  if (e.target.id === "setLoc") { settingsTab = "Widgets"; renderSettings(); openDrawer("set"); setTimeout(() => $("#sCity") && $("#sCity").focus(), 350); }
+});
+
+onSaved(status => { $("#status").textContent = status; });
+
+function renderAll() { renderSky(); renderTasks(); renderRings(); renderWeeks(); renderPending(); }
+
+// Keep the page current, and start a fresh day at midnight in the chosen time zone.
+function tick() {
+  const key = todayKey();
+  if (key !== UI.lastKey) {
+    UI.lastKey = key;
+    if (rollover()) { save(); renderAll(); }
+  }
+  renderSky();
+}
+
+// Another open tab saved: pick up its changes.
+if (hasChrome && chrome.storage.onChanged) {
+  chrome.storage.onChanged.addListener((ch, area) => {
+    if (area !== "local" || document.hasFocus()) return;
+    if (ch.today || ch.days || ch.pending || ch.settings) {
+      if (ch.settings) DB.settings = { ...DEFAULT_SETTINGS, ...ch.settings.newValue };
+      if (ch.today) DB.today = ch.today.newValue || DB.today;
+      if (ch.days) DB.days = ch.days.newValue || {};
+      if (ch.pending) DB.pending = ch.pending.newValue || [];
+      renderAll();
+    }
+  });
+}
+
+(async function init() {
+  await loadDB();
+  UI.lens = DB.settings.lens || 0;
+  UI.lastKey = todayKey();
+  rollover();
+  countVisit();
+  save();
+  renderAll();
+  refreshWeather();
+  setInterval(tick, 15000);
+  setInterval(refreshWeather, 30 * 60e3);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  if (location.hash === "#settings") { renderSettings(); openDrawer("set"); }
+  if (!DB.today.one.t) $("#t1").focus();
+})();

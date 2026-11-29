@@ -1,6 +1,6 @@
 # Redesign: design notes and mockup
 
-These are the design direction and a clickable mockup for the Chrome Web Store launch. They are design only: the extension code is unchanged.
+These are the design direction and clickable mockups for the Chrome Web Store launch. The extension code on the `redesign/implementation` branch implements them.
 
 - **Mockups:** open `newtab-mockup.html` (new tab) or `reports-mockup.html` (Reports) in a browser. Both are self-contained and use sample data.
 - **Full recommendations** (competitor research, store requirements, roadmap): [Claude Doc](https://claude.ai/artifact/TDuNcRYH1jkmYwsLeu2DTG)

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Day is yours",
-  "version": "1.15.0",
-  "description": "Know the day. Act with intention. Reflect and prepare for tomorrow.",
+  "name": "Day is Yours",
+  "version": "2.0.0",
+  "description": "Make every day count toward what matters: today's 1-3-5, a daily ritual, and your weeks at a glance.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
