@@ -13,13 +13,8 @@
    COLOUR and TYPE: deep sea teal, sea-foam, one coral accent; Outfit for numbers, Inter for words.
    LAYOUT: one centred column for focus, rings at right, week strip below, drawers slide from the edges. */
 :root{color-scheme:light dark;
- --bg1:light-dark(#dcefeb,#0a2a33);--bg2:light-dark(#f4f8f5,#071c22);
- --ink:light-dark(#0c2f38,#e4f2ef);--soft:light-dark(#4f6f74,#9fbfbd);
- --line:light-dark(#b8d6d2,#1f4b55);--card:light-dark(#ffffffcc,#0f3540cc);
- --sea:light-dark(#0f6e78,#4fc3c0);--coral:#ef7a5d;--faint:light-dark(#9cb9b6,#3c6870)}
+ --bg1:light-dark(#e9eeec,#2f3b46);--bg2:light-dark(#f6f5f0,#232c35);--ink:light-dark(#2f3a3d,#e6e2d6);--soft:light-dark(#5f6a6d,#a9b3ba);--line:light-dark(#d2d9d6,#3f4c57);--card:light-dark(#ffffffb3,#34414dcc);--sea:light-dark(#4f6d6a,#8fb0a9);--on:light-dark(#ffffff,#1d252c);--faint:light-dark(#a9b4b0,#5b6a76);--coral:light-dark(#b8664d,#d39a72);}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body.morning{--bg1:light-dark(#fbe7d3,#2b2a3a);--bg2:light-dark(#e3f1ee,#0d2730)}
-body.evening{color-scheme:dark;--bg1:#13324a;--bg2:#06161d;--ink:#e4f2ef;--soft:#9fbfbd;--line:#24505c;--card:#0f3540d9;--sea:#4fc3c0;--faint:#3c6870}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .8s}
@@ -32,14 +27,14 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px 16px 4px}
 .acts button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 22px;min-height:46px;font:600 17px Outfit,sans-serif}
 .acts button.due{border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 25%,transparent)}
-.acts button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.acts button.on{background:var(--sea);color:var(--on);border-color:var(--sea)}
 .tk{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px}
 .acts button.on .tk::after{content:"✓"}
 .sky{width:min(560px,100%);margin:8px auto 0}
 .skyhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);padding:0 calc(10/520*100%)}
 .demo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}
 .demo button,.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px}
-.demo button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.demo button[aria-pressed=true]{background:var(--sea);color:var(--on);border-color:var(--sea)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);font-size:14px;color:var(--soft)}
 .wx{position:relative}
 .wxcard{display:none;position:absolute;right:0;top:110%;text-align:left;width:250px;background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:14px;z-index:5;color:var(--ink)}
@@ -110,7 +105,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .sw2 span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw2 input:checked+span{background:var(--sea)}.sw2 input:checked+span::after{transform:translateX(18px)}
 .sw2 input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
-.segs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.segs button{border:0;background:none;padding:6px 12px;min-height:34px;font-size:14px}.segs button[aria-pressed=true]{background:var(--sea);color:#fff}
+.segs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.segs button{border:0;background:none;padding:6px 12px;min-height:34px;font-size:14px}.segs button[aria-pressed=true]{background:var(--sea);color:var(--on)}
 .themes h3{font:600 14px Outfit,sans-serif;margin:14px 0 6px;color:var(--soft)}
 .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tcard{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:none;text-align:left}
@@ -123,19 +118,19 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .hack button,.dbtn{border:1px dashed var(--line);background:none;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
 .hack small{color:var(--soft);font-size:12px;width:100%}
 #cssEd{font:13px/1.5 ui-monospace,Menlo,monospace;min-height:240px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;display:none;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--sea);color:var(--on);padding:10px 16px;border-radius:10px;z-index:40;display:none;font-size:14px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}
 .tabs button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px}
-.tabs button[aria-selected=true]{background:var(--sea);color:#fff}
+.tabs button[aria-selected=true]{background:var(--sea);color:var(--on)}
 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:30;padding:16px}
 .modal.open{display:grid}
 .box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(440px,100%)}
-.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}.fchip[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}.heard{min-height:22px;margin:8px 0 0;color:var(--sea);font-style:italic}
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}.fchip[aria-pressed=true]{background:var(--sea);color:var(--on);border-color:var(--sea)}.heard{min-height:22px;margin:8px 0 0;color:var(--sea);font-style:italic}
 .box textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px Inter;padding:10px}
 .box .act{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .box .act button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px}
-.box .act .pri{background:var(--sea);color:#fff;border-color:var(--sea)}
+.box .act .pri{background:var(--sea);color:var(--on);border-color:var(--sea)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{padding-top:0}}
 @media(max-width:560px){.tiers{grid-template-columns:1fr}.rings{grid-template-columns:1fr;justify-items:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -254,14 +249,14 @@ const S={phase:.62,min:600,lens:0,rings:{rise:true,high:false,ebb:false},
  t3:[{t:'Draft 5 screenshot captions',d:true},{t:'Pick theme colours',d:false},{t:'Privacy policy outline',d:false}],
  t5:[{t:'Reply to Arun',d:true},{t:'Book dentist',d:false},{t:'Gym 30 min',d:false},{t:'Read 10 pages',d:false},{t:'',d:false}],
  pend:[{t:'Export journal to JSON',age:2},{t:'Compare icon sketches',age:2},{t:'Call bank about card',age:1},{t:'Plan Q1 habits',age:1},{t:'Clean desktop folder',age:0}],
- off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',weatherOn:false,syncOn:false,theme:'Sea foam',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
+ off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',weatherOn:false,syncOn:false,theme:'Sea salt',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
 const RISE=6*60+13,SET=17*60+41;
 const periods=[[0,240,'Midnight','Still up{n}? Rest is part of the plan.'],[240,360,'Early Club','Welcome to the Early Club{n}.'],[360,660,'Morning','Good morning{n}.'],[660,900,'Noon','Good afternoon{n}.'],[900,1140,'Evening','Good evening{n}.'],[1140,1380,'Night','Good night{n}. Time to reflect.'],[1380,1440,'Midnight','Still up{n}? Rest is part of the plan.']];
 const fmt=m=>{if(S.h24)return hm(m);const h=Math.floor(m/60)%24;return((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function moonSVG(p,r){const k=(1-Math.cos(2*Math.PI*p))/2,rx=r*Math.abs(Math.cos(2*Math.PI*p)),right=p<.5;
  const o=right?1:0,t=right?(k>.5?1:0):(k>.5?0:1);
- return `<circle r="${r}" fill="#8a9499" opacity=".55"/>`+(k<.02?'':`<path d="M0 ${-r} A${r} ${r} 0 0 ${o} 0 ${r} A${rx} ${r} 0 0 ${t} 0 ${-r}Z" fill="#f4efd6"/>`)}
+ return `<circle r="${r}" fill="#8a9499" opacity=".55"/>`+(k<.02?'':`<path d="M0 ${-r} A${r} ${r} 0 0 ${o} 0 ${r} A${rx} ${r} 0 0 ${t} 0 ${-r}Z" fill="#ece6cf"/>`)}
 function moonName(p){const k=Math.round((1-Math.cos(2*Math.PI*p))/2*100);const n=p<.03||p>.97?'New moon':p<.22?'Waxing crescent':p<.28?'First quarter':p<.47?'Waxing gibbous':p<.53?'Full moon':p<.72?'Waning gibbous':p<.78?'Last quarter':'Waning crescent';return n+', '+k+'%'}
 function setTime(m){S.min=m;$('#scrub').value=m;const per=periods.find(x=>m>=x[0]&&m<x[1]);
  $('#period').textContent=per[2]+' '+hm(m);$('#clock').textContent=fmt(m);$('#greet').textContent=per[3].replace('{n}',S.name.trim()?', '+S.name.trim():'');
@@ -291,7 +286,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.c
 document.addEventListener('change',e=>{const l=e.target.dataset.l;if(l){S[l][e.target.dataset.i].d=e.target.checked;tasks()}
  });
 
-const RD=[['rise','Rising','Morning affirmation','#f2b36b'],['high','High','Midday check-in','#4fc3c0'],['ebb','Ebb','Evening reflection','#7b8fe0']];
+const RD=[['rise','Rising','Morning affirmation','#d7a86e'],['high','High','Midday check-in','#7fa39c'],['ebb','Ebb','Evening reflection','#8e9cc0']];
 function rings(){let s='';RD.forEach(([k,,, c],i)=>{const r=50-i*14,C=2*Math.PI*r;
  s+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>`+
  (S.rings[k]?`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="10"/>`:'')});
@@ -355,12 +350,12 @@ $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
  modal(`Your ${t} is full`,'Choose one to send back to Pending. Nothing is deleted.','',list.map((x,j)=>({l:x.t+(x.d?' (done)':''),f:()=>place(list,j)})).concat([{l:'Cancel',f:()=>{}}]))});
 
 // settings
-const THEMES={'Sea foam':{l:1,pair:'Deep sea',v:{bg1:'#dcefeb',bg2:'#f4f8f5',ink:'#0c2f38',soft:'#4f6f74',line:'#b8d6d2',card:'#ffffffcc',sea:'#0f6e78',faint:'#9cb9b6',coral:'#ef7a5d'}},
- 'Sand dune':{l:1,pair:'Kelp forest',v:{bg1:'#f6ead8',bg2:'#fbf7f0',ink:'#3a2c1e',soft:'#7a6650',line:'#e2cfb2',card:'#ffffffcc',sea:'#9a5a24',faint:'#c9b597',coral:'#d0603f'}},
- 'Coral dawn':{l:1,pair:'Midnight tide',v:{bg1:'#fbe3dc',bg2:'#fdf5f1',ink:'#3b1f24',soft:'#7d5a5f',line:'#efc9c0',card:'#ffffffd0',sea:'#b84a36',faint:'#d8b3ab',coral:'#2f8f8a'}},
- 'Deep sea':{l:0,pair:'Sea foam',v:{bg1:'#0a2a33',bg2:'#071c22',ink:'#e4f2ef',soft:'#9fbfbd',line:'#1f4b55',card:'#0f3540cc',sea:'#4fc3c0',faint:'#3c6870',coral:'#ef7a5d'}},
- 'Kelp forest':{l:0,pair:'Sand dune',v:{bg1:'#10291c',bg2:'#08170f',ink:'#e3f1e6',soft:'#9dc2a7',line:'#224a33',card:'#133222cc',sea:'#6cc28a',faint:'#3a6648',coral:'#f0a35e'}},
- 'Midnight tide':{l:0,pair:'Coral dawn',v:{bg1:'#151a3a',bg2:'#0a0d1f',ink:'#e6e8f7',soft:'#a3a8cf',line:'#2a3164',card:'#1a2048cc',sea:'#8fa2ff',faint:'#444b85',coral:'#f39a7b'}}};
+const THEMES={'Sea salt':{l:1,pair:'Abyss slate',v:{bg1:'#e9eeec',bg2:'#f6f5f0',ink:'#2f3a3d',soft:'#5f6a6d',line:'#d2d9d6',card:'#ffffffb3',sea:'#4f6d6a',on:'#ffffff',faint:'#a9b4b0',coral:'#b8664d'}},
+ 'Sandbar':{l:1,pair:'Driftwood',v:{bg1:'#ede4d3',bg2:'#f7f2e8',ink:'#3d3730',soft:'#6e655a',line:'#ddd1bc',card:'#ffffffb3',sea:'#56716f',on:'#ffffff',faint:'#bfb39e',coral:'#a95a40'}},
+ 'Tidepool':{l:1,pair:'Night kelp',v:{bg1:'#e3e7ea',bg2:'#f3f4f2',ink:'#2c3440',soft:'#5e6772',line:'#cfd5da',card:'#ffffffb3',sea:'#445a73',on:'#ffffff',faint:'#aab3bc',coral:'#b56a52'}},
+ 'Abyss slate':{l:0,pair:'Sea salt',v:{bg1:'#2f3b46',bg2:'#232c35',ink:'#e6e2d6',soft:'#a9b3ba',line:'#3f4c57',card:'#34414dcc',sea:'#8fb0a9',on:'#1d252c',faint:'#5b6a76',coral:'#d39a72'}},
+ 'Driftwood':{l:0,pair:'Sandbar',v:{bg1:'#44444e',bg2:'#37353e',ink:'#d3dad9',soft:'#a9aeb0',line:'#57565f',card:'#44444ecc',sea:'#9fb3ae',on:'#2b2a30',faint:'#715a5a',coral:'#c79d92'}},
+ 'Night kelp':{l:0,pair:'Tidepool',v:{bg1:'#2e3630',bg2:'#222823',ink:'#e4e0cf',soft:'#a7ae9f',line:'#3e4840',card:'#343d36cc',sea:'#a3b58f',on:'#1e231f',faint:'#5c6855',coral:'#d2a35f'}}};
 function activeTheme(){const t=THEMES[S.theme];if(!S.follow)return S.theme;const want=S.up!==false;return t.l===+want?S.theme:t.pair}
 function applyTheme(){const name=activeTheme(),t=THEMES[name],b=document.body;b.className='';b.style.colorScheme=t.l?'light':'dark';
  Object.entries(t.v).forEach(([k,v])=>b.style.setProperty('--'+k,v));if(S.custom&&S.custom.base===name)Object.entries(S.custom.v).forEach(([k,v])=>b.style.setProperty('--'+k,v))}

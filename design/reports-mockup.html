@@ -12,11 +12,8 @@
    COLOUR and TYPE: deep teal, sea-foam, coral accent; Tide ring colours amber, teal, periwinkle; Outfit numbers, Inter words.
    LAYOUT: summary row, kelp forest, year grid, then tasks / feelings / rituals in a two-column flow. */
 :root{color-scheme:light dark;
- --bg1:light-dark(#dcefeb,#0a2a33);--bg2:light-dark(#f4f8f5,#071c22);
- --ink:light-dark(#0c2f38,#e4f2ef);--soft:light-dark(#4f6f74,#9fbfbd);
- --line:light-dark(#b8d6d2,#1f4b55);--card:light-dark(#ffffffcc,#0f3540cc);
- --sea:light-dark(#0f6e78,#4fc3c0);--coral:#ef7a5d;--faint:light-dark(#9cb9b6,#3c6870);
- --rise:#f2b36b;--high:#4fc3c0;--ebb:#7b8fe0;--kelp:light-dark(#3f8f5a,#6cc28a);--float:light-dark(#c9a54a,#e2c26a);--sand:light-dark(#e8dcc0,#2b3a33)}
+ --bg1:light-dark(#e9eeec,#2f3b46);--bg2:light-dark(#f6f5f0,#232c35);--ink:light-dark(#2f3a3d,#e6e2d6);--soft:light-dark(#5f6a6d,#a9b3ba);--line:light-dark(#d2d9d6,#3f4c57);--card:light-dark(#ffffffb3,#34414dcc);--sea:light-dark(#4f6d6a,#8fb0a9);--on:light-dark(#ffffff,#1d252c);--faint:light-dark(#a9b4b0,#5b6a76);--coral:light-dark(#b8664d,#d39a72);
+ --rise:#d7a86e;--high:#7fa39c;--ebb:#8e9cc0;--kelp:light-dark(#5d7f5a,#9ab58a);--float:light-dark(#b8964e,#d8bf7e);--sand:light-dark(#e6dcc8,#3a3f3a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -28,7 +25,7 @@ h1{font:600 clamp(30px,4vw,44px)/1.05 Outfit,sans-serif;margin:0;text-wrap:balan
 .sub{color:var(--soft);margin:6px 0 0}
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
 .seg button{border:0;background:none;padding:10px 16px;min-height:44px}
-.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.seg button[aria-pressed=true]{background:var(--sea);color:var(--on)}
 .note{font-size:13px;color:var(--soft)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}

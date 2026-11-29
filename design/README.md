@@ -50,9 +50,10 @@ A slide-in panel where every control works inline and changes apply instantly, w
 
 - **General:** your name (used in the greeting), 12 or 24 hour clock, week starts Monday or Sunday, and the default time lens.
 - **Appearance:**
-  - 3 light themes: Sea foam, Sand dune and Coral dawn.
-  - 3 dark themes: Deep sea, Kelp forest and Midnight tide.
-  - "Follow the sun" switches to the paired theme between sunset and sunrise.
+  - 3 light themes: Sea salt, Sandbar and Tidepool.
+  - 3 dark themes: Abyss slate, Driftwood (#37353e, #44444e, #715a5a, #d3dad9) and Night kelp.
+  - These are muted, Color Hunt-style marine palettes. The saturated teal on near-black (#071c23) looked like generic AI styling, so it was dropped.
+  - "Follow the sun" switches to the paired theme between sunset and sunrise. The pairs are Sea salt and Abyss slate, Sandbar and Driftwood, and Tidepool and Night kelp.
   - There is no menu of individual style options. Instead, a "Hack the app" button opens the theme's colour variables for editing, with Apply and "Reset to theme". Picking any theme removes custom edits.
 - **Today:** show or hide the 3 and 5 tiers, the time of the reflection reminder, and the pending rules (shown, fixed).
 - **Widgets:** your location, °C or °F, and toggles for weather and nature, the Tools drawer and the week view.
