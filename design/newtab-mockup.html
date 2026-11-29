@@ -97,6 +97,8 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
 .pend small{color:var(--soft)}.pend small.soon{color:var(--coral)}
 .pick{display:flex;gap:6px;margin-top:6px}
 .pick button{border:1px solid var(--line);background:none;border-radius:8px;min-width:44px;height:34px}
+.priv{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px}.priv .plead{font-size:15px;margin:4px 0 8px;font-weight:500}
+.priv h3{font:600 13px Outfit,sans-serif;color:var(--soft);margin:10px 0 2px}.priv ul{margin:0;padding-left:18px}.priv li{margin:3px 0}
 .lochint{font-size:12px;color:var(--soft);margin:8px 0 0;border-top:1px solid var(--line);padding-top:8px}
 .lochint button{border:0;background:none;color:var(--sea);text-decoration:underline;padding:0;font-size:12px}
 #locq{color:var(--coral)}
@@ -157,7 +159,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
  <section class="hero">
   <div class="sky">
    <div class="skyhead"><span>Sunday, 29 November 2026 · Q4 · Week 48 of 53</span>
-    <span class="wx" tabindex="0"><span id="wxI">☀ 27°</span> <span id="city">Chennai</span><span id="locq" title="Location detected from your network"> ⓘ</span>
+    <span class="wx" tabindex="0"><span id="wxI">☀ 27°</span> <span id="city">Chennai</span><span id="locq" title="Estimated from your time zone"> ⓘ</span>
      <span class="wxcard" role="tooltip">
       <div><span>Sunrise</span><b>06:13</b></div>
       <div><span>Sunset</span><b>17:41</b></div>
@@ -165,7 +167,7 @@ summary span{font-weight:400;color:var(--soft);font-size:14px}
       <div><span>Moon</span><b id="moonTxt"></b></div>
       <div><span>Season</span><b>Late autumn</b></div>
       <div><span>Winter solstice</span><b>in 23 days</b></div>
-      <p id="lochint" class="lochint">Detected from your network. A VPN can move you to another city. <button id="setLoc">Set your location</button></p>
+      <p id="lochint" class="lochint">Estimated from your computer's time zone, so a VPN can't move it. Set your city for exact sunrise and sunset. <button id="setLoc">Set your location</button></p>
      </span></span></div>
    <svg class="arc" viewBox="0 0 520 130" aria-label="Sun and moon track from sunrise to sunset and through the night"><path d="M10 112 Q260 -50 510 112" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><g id="orb"></g><text id="lL" x="10" y="128" font-size="12" fill="var(--soft)"></text><text id="lR" x="510" y="128" font-size="12" text-anchor="end" fill="var(--soft)"></text></svg>
   </div>
@@ -252,7 +254,7 @@ const S={phase:.62,min:600,lens:0,rings:{rise:true,high:false,ebb:false},
  t3:[{t:'Draft 5 screenshot captions',d:true},{t:'Pick theme colours',d:false},{t:'Privacy policy outline',d:false}],
  t5:[{t:'Reply to Arun',d:true},{t:'Book dentist',d:false},{t:'Gym 30 min',d:false},{t:'Read 10 pages',d:false},{t:'',d:false}],
  pend:[{t:'Export journal to JSON',age:2},{t:'Compare icon sketches',age:2},{t:'Call bank about card',age:1},{t:'Plan Q1 habits',age:1},{t:'Clean desktop folder',age:0}],
- off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',theme:'Sea foam',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
+ off:0,name:'Ponni',h24:true,sun0:false,unitF:false,refAt:1080,city:'',weatherOn:false,syncOn:false,theme:'Sea foam',follow:true,custom:null,feel:'',feelNote:'',affirm:'I finish what I start.',reflect:''};
 const RISE=6*60+13,SET=17*60+41;
 const periods=[[0,240,'Midnight','Still up{n}? Rest is part of the plan.'],[240,360,'Early Club','Welcome to the Early Club{n}.'],[360,660,'Morning','Good morning{n}.'],[660,900,'Noon','Good afternoon{n}.'],[900,1140,'Evening','Good evening{n}.'],[1140,1380,'Night','Good night{n}. Time to reflect.'],[1380,1440,'Midnight','Still up{n}? Rest is part of the plan.']];
 const fmt=m=>{if(S.h24)return hm(m);const h=Math.floor(m/60)%24;return((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
@@ -267,7 +269,7 @@ function setTime(m){S.min=m;$('#scrub').value=m;const per=periods.find(x=>m>=x[0
  if(up)p=(m-RISE)/(SET-RISE);else{const night=1440-(SET-RISE);p=((m-SET+1440)%1440)/night}
  const x=(1-p)**2*10+2*(1-p)*p*260+p*p*510,y=(1-p)**2*112+2*(1-p)*p*(-50)+p*p*112;
  $('#orb').innerHTML=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`+(up?`<circle r="10" fill="var(--coral)"/>`:moonSVG(S.phase,11))+'</g>';
- const tc=c=>S.unitF?Math.round(c*9/5+32)+'°F':c+'°';$('#wxI').textContent=up?'☀ '+tc(27):'☾ '+tc(22);$('#lL').textContent=up?hm(RISE):hm(SET);$('#lR').textContent=up?hm(SET):hm(RISE);
+ const tc=c=>S.unitF?Math.round(c*9/5+32)+'°F':c+'°';$('#wxI').textContent=(up?'☀':'☾')+(S.weatherOn?' '+tc(up?27:22):'');$('#lL').textContent=up?hm(RISE):hm(SET);$('#lR').textContent=up?hm(SET):hm(RISE);
  S.up=up;applyTheme();
  $('#bAff').classList.toggle('due',m>=240&&m<660&&!S.rings.rise);$('#bChk').classList.toggle('due',m>=660&&m<1080&&!S.rings.high);$('#bRef').classList.toggle('due',m>=S.refAt&&!S.rings.ebb)}
 function setPhase(){S.phase=+$('#phase').value;$('#moonTxt').textContent=moonName(S.phase);setTime(S.min)}
@@ -379,15 +381,23 @@ const tabs={
  Today:()=>fld('Show the 3 major tasks',sw('sT3',!$('#d3').hidden))+fld('Show the 5 small tasks',sw('sT5',!$('#d5').hidden))+
   fld('Reflection reminder from',`<input type="time" id="sRef" value="${hm(S.refAt)}">`,'The Reflect button glows after this time.')+
   fld('Pending tasks',`<span style="color:var(--soft)">Kept 3 days, max 24</span>`,'Every day starts fresh.'),
- Widgets:()=>fld('Your location',`<input type="text" id="sCity" value="${esc(S.city)}" placeholder="Detected: Chennai">`,'VPNs can change your detected location. Set your city so weather, sunrise and sunset stay right. Only the city name is sent to Open-Meteo.')+
+ Widgets:()=>fld('Your location',`<input type="text" id="sCity" value="${esc(S.city)}" placeholder="Estimated: Chennai">`,'Estimated from your time zone, so a VPN cannot change it. Picked from a city list inside the app: nothing is sent anywhere.')+
+  fld('Live weather',sw('sWx',S.weatherOn),'Off by default. When on, your city is sent to Open-Meteo to get the temperature.')+
   fld('Temperature',segs('sUnit',[[0,'°C'],[1,'°F']],+S.unitF))+
-  fld('Weather and nature',sw('sNat',!$('.wx').hidden),'Sun and moon track, weather, moon phase, season.')+
+  fld('Sun, moon and season',sw('sNat',!$('.wx').hidden),'Worked out on your device from your city. No internet needed.')+
   fld('Tools drawer',sw('sTools',!$('#openTools').hidden))+fld('Week view',sw('sWeeks',!$('.weeks').hidden)),
- 'Data & privacy':()=>fld('Where your data lives',`<span style="color:var(--soft);text-align:right">This device + Chrome Sync</span>`,'No account, no analytics.')+
+ 'Data & privacy':()=>{const st=(on,t)=>`<b style="color:${on?'var(--coral)':'var(--sea)'}">${on?'On':'Off'}</b>${t}`;
+  return`<div class="priv"><p class="plead">By default, nothing about you is sent to us or to anyone else. We have no servers and no accounts.</p>
+  <h3>Stays on this device</h3><ul><li>Your tasks, journal, check-ins and settings.</li><li>Sunrise, sunset, moon and season are worked out here, offline.</li></ul>
+  <h3>Only if you turn it on</h3><ul>
+  <li>${st(S.syncOn,' · Chrome Sync.')} Copies your settings, tasks and journal to your own Google account so they appear on your other computers. It only works if sync is on in Chrome.</li>
+  <li>${st(S.weatherOn,' · Live weather.')} Sends your city name to Open-Meteo (open-meteo.com) to get the temperature. Like any website, they see your internet address.</li>
+  <li><b style="color:var(--sea)">On request</b> · Currency rates. Only when you press Convert, the currency code (for example USD) is sent to ExchangeRate-API.</li></ul>
+  <h3>Never</h3><ul><li>No analytics, ads or tracking.</li><li>We never see, sell or share your data. We can't read your journal.</li></ul></div>`+
+  fld('Use Chrome Sync',sw('sSync',S.syncOn),'Off keeps everything on this device only.')+
   fld('Hide journal in previews',sw('sHide',$('#hide').checked))+
   fld('Back up',`<button class="dbtn" id="sExport">Export JSON</button>`)+
-  fld('Start over',`<button class="dbtn" id="sClear" style="border-color:var(--coral);color:var(--coral)">Clear all data</button>`)+
-  fld('Privacy policy',`<a href="#" style="color:var(--sea)" onclick="return false">Read it</a>`)};
+  fld('Start over',`<button class="dbtn" id="sClear" style="border-color:var(--coral);color:var(--coral)">Clear all data</button>`)}};
 let cur='General';
 function setPane(){$('#stabs').innerHTML=Object.keys(tabs).map(k=>`<button role="tab" aria-selected="${k===cur}" data-tab="${k}">${k}</button>`).join('');$('#spane').innerHTML=tabs[cur]()}
 $('#stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){cur=b.dataset.tab;setPane()}};
@@ -402,7 +412,8 @@ P.addEventListener('change',e=>{const t=e.target,id=t.id;
  if(id==='sRef'&&t.value){const[h,m]=t.value.split(':').map(Number);S.refAt=h*60+m;setTime(S.min)}
  if(id==='sNat'){$('.wx').hidden=!t.checked;$('.arc').style.visibility=t.checked?'':'hidden'}
  if(id==='sTools')$('#openTools').hidden=!t.checked;if(id==='sWeeks')$('.weeks').hidden=!t.checked;
- if(id==='sHide')$('#hide').checked=t.checked});
+ if(id==='sHide')$('#hide').checked=t.checked;
+ if(id==='sWx'){S.weatherOn=t.checked;setTime(S.min)}if(id==='sSync'){S.syncOn=t.checked;toast(t.checked?'Syncing through your Google account':'Everything now stays on this device')}});
 P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('.segs');
  if(g){const v=+b.dataset.v;if(g.id==='sClock')S.h24=!!v;if(g.id==='sWeek'){S.sun0=!!v;grid()}if(g.id==='sUnit')S.unitF=!!v;setTime(S.min);setPane();return}
  if(b.dataset.th){S.theme=b.dataset.th;S.custom=null;applyTheme();setPane();return}

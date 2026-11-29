@@ -57,7 +57,7 @@ A slide-in panel where every control works inline and changes apply instantly, w
 - **Today:** show or hide the 3 and 5 tiers, the time of the reflection reminder, and the pending rules (shown, fixed).
 - **Widgets:** your location, °C or °F, and toggles for weather and nature, the Tools drawer and the week view.
   - VPNs can change the detected location. The weather chip shows ⓘ and a "Set your location" link until a city is set.
-- **Data & privacy:** where data lives, hide journal in previews, export JSON, clear all data (with a confirmation), and the privacy policy.
+- **Data & privacy:** plain-language privacy bullets with the live On/Off status of each feature that goes online, plus a Chrome Sync toggle, hide journal in previews, export JSON, and clear all data (with a confirmation). There is no privacy policy link, because the store listing carries the policy.
 
 ### Reports (`reports-mockup.html`)
 - **Range:** switch between 4 weeks, 12 weeks and the year.
@@ -69,6 +69,21 @@ A slide-in panel where every control works inline and changes apply instantly, w
 - **Daily ritual:** the % of days for Affirm, Check in and Reflect, each with a weekly sparkline.
 - **When you show up:** activity in each time period, pointing to your best window for the 1.
 - **Privacy:** everything is computed on the device.
+
+## Privacy claims: what the code must do for them to be true
+
+The Data & privacy tab says: "By default, nothing about you is sent to us or to anyone else." These are the code changes needed for that to be true. Checked against `js/newtab.js` on main, 2026-11-29.
+
+| Claim in the app | Today's code (main) | Change needed |
+| --- | --- | --- |
+| Live weather is off by default | Weather and daylight are on by default, and every new tab calls Open-Meteo | Default `envDisplay.weather` and `daylight` to false. Call Open-Meteo only when Live weather is on. |
+| Only the city name is sent | Falls back to `navigator.geolocation`, then sends coordinates | Remove the geolocation fallback. Send only the chosen city's coordinates (from the bundled list), never a GPS position. |
+| Sunrise, sunset, moon and season are worked out offline | Sunrise and sunset come from Open-Meteo. Moon and season are already local. | Compute sunrise and sunset locally (NOAA solar formula) from the city's coordinates. |
+| Location is estimated from the time zone; picking a city sends nothing | City search calls the Open-Meteo geocoding API | Bundle a small city list (name, lat, lon, time zone). Pick the default from `Intl.DateTimeFormat().resolvedOptions().timeZone`. |
+| Chrome Sync is off by default | Settings always use `chrome.storage.sync`, and tasks and journal sync when they fit | Store everything in `chrome.storage.local`. Write to `sync` only when "Use Chrome Sync" is on. |
+| Currency rates only on request | Fetches only when Convert is pressed (already true) | None |
+| No other requests | Google Fonts load when a custom font name is set | Bundle the fonts (Outfit, Inter) in the package, and remove the Google Fonts loading and the free-text font fields. |
+| No analytics, ads or tracking | No such code (true) | Keep it that way, and re-check before each release. |
 
 ## Not yet designed
 - First-run welcome
