@@ -259,19 +259,50 @@ $(".acts").addEventListener("click", ringClick);
 function afterRitual() { changed(); renderRings(); renderSky(); renderWeeks(); }
 
 // Starter lines shown in the ritual boxes until the person saves their own.
-const DEFAULT_AFF = "Today is my day. I am going to do my best.";
-const DEFAULT_CHECK = "I will complete what is important today.";
-const DEFAULT_REF = "Today was my day. I can do better tomorrow.";
+// One line per weekday, indexed Sunday (0) to Saturday (6), so each day reads a
+// little differently and the set repeats every week. Themes: Tue and Thu focus on
+// wellbeing, Wed takes stock of relationships.
+const STARTERS = {
+  aff: [
+    "Today is my day. I will rest and begin again.",
+    "Today is my day. I am going to do my best.",
+    "This day is mine. I will care for my body and mind.",
+    "Today is my day. I will make time for the people I love.",
+    "I own this day. I will be kind to myself as I work.",
+    "Today is my day. I will finish the week strong.",
+    "Today is mine. I will spend it well."
+  ],
+  check: [
+    "I will make time for what truly matters today.",
+    "I will complete what is important today.",
+    "I will pause, breathe and look after my wellbeing today.",
+    "I will reach out to someone who matters to me today.",
+    "I will take a break, move my body and drink enough water today.",
+    "I will close out what is important before the week ends.",
+    "I will do what matters today and let the rest wait."
+  ],
+  ref: [
+    "Today was my day. I am ready for the week ahead.",
+    "Today was my day. I will do better tomorrow.",
+    "Today was my day. I looked after myself, and I will again tomorrow.",
+    "Today was my day. I am grateful for the people in my life.",
+    "Today was my day. I will rest and be gentle with myself tonight.",
+    "Today was my day. I am proud of this week.",
+    "Today was my day. I will rest well and begin again."
+  ]
+};
+// Uses the day being recorded (local date), so the line matches the date shown.
+const starter = kind => STARTERS[kind][dateOfKey(DB.today.date).getDay()];
 
 function openAffirm() {
-  modal("Rising tide", "Start the stack: one line for who you are today.", `<textarea id="ta" aria-label="Affirmation" >${esc(rec().aff || DEFAULT_AFF)}</textarea>`,
+  modal("Rising tide", "Start the stack: one line for who you are today.", `<textarea id="ta" aria-label="Affirmation" >${esc(rec().aff || starter("aff"))}</textarea>`,
     [{ l: "Later", f: () => {} }, { l: "Save affirmation", pri: 1, f: () => { rec().aff = $("#ta").value; afterRitual(); } }]);
 }
 function openCheck() {
   let pick = rec().feel || "";
   const chips = () => Object.values(FEELINGS).map(r => `<div class="frow">${r.map(f => `<button type="button" class="fchip" data-f="${f}" aria-pressed="${f === pick}">${f}</button>`).join("")}</div>`).join("");
   modal("Check in", "How are you feeling right now? There is no right answer.",
-    `<div id="fc" role="group" aria-label="Feelings">${chips()}</div><textarea id="ta" aria-label="Note" placeholder="How is the day going so far? (optional)">${esc(rec().feelNote || DEFAULT_CHECK)}</textarea><p id="heard" class="heard" aria-live="polite">${pick ? esc(HEARD[pick]) : ""}</p>`,
+    `<div id="fc" role="group" aria-label="Feelings">${chips()}</div><textarea id="ta" aria-label="Note" placeholder="How is the day going so far? (optional)">${esc(rec().feelNote || starter("check"))}</textarea><p id="heard" class="heard" aria-live="polite">${pick ? esc(HEARD[pick]) : ""}</p>`,
     [{ l: "Later", f: () => {} }, { l: "Save check-in", pri: 1, f: () => { const r = rec(); r.feel = pick; r.feelNote = $("#ta").value; afterRitual(); } }]);
   $("#fc").onclick = e => {
     const b = e.target.closest("[data-f]");
@@ -283,7 +314,7 @@ function openCheck() {
   };
 }
 function openReflect() {
-  modal("Ebb tide", "Close the day. What went well, and what will you carry into tomorrow?", `<textarea id="ta" aria-label="Reflection">${esc(rec().ref || DEFAULT_REF)}</textarea>`,
+  modal("Ebb tide", "Close the day. What went well, and what will you carry into tomorrow?", `<textarea id="ta" aria-label="Reflection">${esc(rec().ref || starter("ref"))}</textarea>`,
     [{ l: "Later", f: () => {} }, { l: "Save reflection", pri: 1, f: () => { rec().ref = $("#ta").value; afterRitual(); } }]);
 }
 
