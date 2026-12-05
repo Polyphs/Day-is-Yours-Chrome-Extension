@@ -261,7 +261,7 @@ function afterRitual() { changed(); renderRings(); renderSky(); renderWeeks(); }
 // Starter lines shown in the ritual boxes until the person saves their own.
 const DEFAULT_AFF = "Today is my day. I am going to do my best.";
 const DEFAULT_CHECK = "I will complete what is important today.";
-const DEFAULT_REF = "Today is my day. I can do better tomorrow.";
+const DEFAULT_REF = "Today was my day. I can do better tomorrow.";
 
 function openAffirm() {
   modal("Rising tide", "Start the stack: one line for who you are today.", `<textarea id="ta" aria-label="Affirmation" >${esc(rec().aff || DEFAULT_AFF)}</textarea>`,
