@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day Compass reports</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&family=Inter:wght@400;500;600&family=Lora:wght@400;600&family=Cormorant+Garamond:wght@300;600&family=Crimson+Pro:wght@400;600&family=UnifrakturMaguntia&family=EB+Garamond:wght@400;600&family=Playfair+Display:wght@400;600&family=Source+Serif+4:wght@400;600&family=DM+Serif+Display&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, honest, never scolding; a logbook kept beside the sea.
+   IDEA: a tide-pool field journal: the year as a grid of marks, stacked days as a kelp forest growing from the seabed.
+   PICTURE: the kelp forest (12 fronds, one per month, a leaf per stacked day) and the 53 x 7 year grid.
+   COLOUR and TYPE: deep teal, sea-foam, coral accent; Tide ring colours amber, teal, periwinkle; Outfit numbers, Inter words.
+   LAYOUT: summary row, kelp forest, year grid, then tasks / feelings / rituals in a two-column flow. */
+:root{color-scheme:light dark;
+ --bg1:light-dark(#e2efee,#464f41);--bg2:light-dark(#f2efe7,#373f33);--ink:light-dark(#0d3b3f,#eef0e4);--soft:light-dark(#3f6b6d,#bfcba8);--line:light-dark(#c3dfdf,#58624f);--card:light-dark(#ffffffb3,#4f5a49cc);--sea:light-dark(#006a71,#bfcba8);--on:light-dark(#ffffff,#2e352b);--faint:light-dark(#9acbd0,#6f8a66);--coral:light-dark(#2f8f90,#e0b46c);--fd:'Lora',Georgia,serif;--fb:'Lora',Georgia,serif;--fw:400;
+ --rise:#d7a86e;--high:#7fa39c;--ebb:#8e9cc0;--kelp:light-dark(#5d7f5a,#9ab58a);--float:light-dark(#b8964e,#d8bf7e);--sand:light-dark(#e6dcc8,#3a3f3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font:600 clamp(30px,4vw,44px)/1.05 var(--fd);margin:0;text-wrap:balance}
+.sub{color:var(--soft);margin:6px 0 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:10px 16px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--sea);color:var(--on)}
+.note{font-size:13px;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font:400 clamp(28px,3.4vw,40px)/1.1 var(--fd)}
+.kpi span{font-size:14px;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:16px}
+.card h2{font:600 20px/1.2 var(--fd);margin:0 0 2px}
+.card .lead{color:var(--soft);margin:0 0 12px;font-size:15px}
+.fig{position:relative}
+#kelp{height:320px}#kelp svg{position:absolute;inset:0;width:100%;height:100%}
+.ygrid{display:grid;grid-template-columns:28px repeat(53,minmax(11px,1fr));gap:3px;font-size:11px;color:var(--soft);min-width:760px}
+.ygrid .c{aspect-ratio:1;display:grid;place-items:center}
+.ygrid svg{width:100%;height:100%}
+.mlab{grid-row:1;font-size:11px;white-space:nowrap}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.yhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.yctl{display:flex;gap:8px;align-items:center}
+.seg.sm button{padding:6px 12px;min-height:36px;font-size:14px}
+.nav{display:flex;gap:6px}.nav button{border:1px solid var(--line);background:var(--card);border-radius:8px;width:40px;height:36px}
+.vhead,.vrow{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr));gap:4px;max-width:640px}
+.vhead{font-size:12px;color:var(--soft);text-align:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.vscroll{height:calc(9 * 40px);overflow-y:auto;scroll-behavior:smooth;max-width:660px}
+.vrow{height:40px;align-items:center}
+.vrow .lab{font-size:12px;color:var(--soft);display:flex;flex-direction:column;line-height:1.15}
+.vrow .lab b{font:600 13px var(--fd);color:var(--ink)}
+.vc{height:36px;display:grid;place-items:center;border-radius:8px;position:relative}
+.vc svg{width:24px;height:24px}
+.vc .dn{position:absolute;top:1px;right:4px;font-size:9px;color:var(--soft)}
+.vc.alt{background:color-mix(in srgb,var(--sea) 6%,transparent)}
+.vc.cur{background:color-mix(in srgb,var(--sea) 18%,transparent)}
+.vc.out{opacity:.25}
+@media(prefers-reduced-motion:reduce){.vscroll{scroll-behavior:auto}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.two .card{margin:0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;border-bottom:1px solid var(--line);padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.bar i{display:block}
+.bar i.d{background:var(--sea);border-radius:0 0 3px 3px}.bar i.c{background:var(--faint)}.bar i.p{background:var(--coral);border-radius:3px 3px 0 0;opacity:.75}
+.bx{display:flex;gap:6px;font-size:11px;color:var(--soft);margin-top:4px}.bx span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}
+.legend span{display:flex;gap:6px;align-items:center}.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.nudge{margin-top:12px;padding:10px 14px;border-left:3px solid var(--coral);background:color-mix(in srgb,var(--coral) 8%,transparent);border-radius:0 10px 10px 0;font-size:15px}
+.quad{display:grid;grid-template-columns:auto 1fr 1fr;grid-template-rows:1fr 1fr auto;gap:6px;height:250px}
+.q{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.q b{font:400 28px var(--fd)}.q small{font-size:13px}
+.q .w{font-size:12px;color:var(--soft)}
+.axis{font-size:11px;color:var(--soft);display:grid;place-items:center}
+.ax-y{writing-mode:vertical-rl;transform:rotate(180deg);grid-row:1/3}
+.ax-x{grid-column:2/4}
+.rit{display:grid;gap:12px}
+.rrow{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px}
+.meter{height:12px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px}
+.rrow b{text-align:right;font:600 15px var(--fd)}
+.spark{display:flex;gap:3px;align-items:flex-end;height:28px;grid-column:2}
+.spark i{flex:1;border-radius:2px 2px 0 0;opacity:.8}
+.when{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+.when div{text-align:center;font-size:12px;color:var(--soft)}
+.when .blk{height:70px;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:600 14px var(--fd);color:var(--ink)}
+.tip{position:fixed;z-index:9;max-width:280px;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;pointer-events:none;display:none}
+.tip b{font-family:var(--fd)}
+.priv{display:flex;gap:10px;align-items:center;justify-content:center;font-size:13px;color:var(--soft);margin-top:20px;text-align:center}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.vc .dn{display:none}.vhead,.vrow{grid-template-columns:52px repeat(7,minmax(0,1fr))}#kelp{height:240px}.quad{height:auto;grid-template-rows:auto auto auto}.q{min-height:110px}.rrow{grid-template-columns:90px minmax(0,1fr) 40px}}
+@media(prefers-reduced-motion:no-preference){.leaf{animation:sway 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 50%}@keyframes sway{to{transform:rotate(6deg)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Your 2026, stacked</h1><p class="sub">142 stacked days so far. Each leaf below is a day you affirmed, checked in and reflected.</p></div>
+ <div class="seg" role="group" aria-label="Report range"><button data-r="4" aria-pressed="false">4 weeks</button><button data-r="12" aria-pressed="true">12 weeks</button><button data-r="52" aria-pressed="false">Year</button></div>
+</header>
+<p class="note">Mockup with sample data. Everything is computed on this device; nothing is uploaded.</p>
+
+<div class="kpis" id="kpis"></div>
+
+<section class="card">
+ <h2>The kelp forest</h2>
+ <p class="lead">One frond per month. Every effort counts: full days grow blades, partial days grow floats, and even one ring roots the holdfast.</p>
+ <div class="fig" id="kelp" role="img" aria-label="Kelp forest: stacked and partial days per month"></div>
+ <div class="legend">
+  <span><svg width="18" height="14"><path d="M2 9 q5 -6 12 -3 q-6 5 -12 3Z" fill="var(--kelp)"/></svg>Blade: 3 of 3 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="var(--float)" stroke="var(--kelp)"/></svg>Float: 2 of 3 rings</span>
+  <span><svg width="18" height="14"><path d="M9 3 q-4 4 -7 8 M9 3 q0 5 0 9 M9 3 q4 4 7 8" stroke="var(--kelp)" stroke-width="1.6" fill="none"/></svg>Holdfast root: 1 ring</span>
+  <span>Quiet days: nothing lost</span>
+ </div>
+</section>
+
+<section class="card">
+ <div class="yhead"><div><h2>The year in marks</h2>
+ <p class="lead">Read it like a calendar: days left to right, weeks top to bottom. Hover or tab to a day for its details.</p></div>
+ <div class="yctl"><div class="seg sm" role="group" aria-label="Layout"><button data-v="cal" aria-pressed="true">Calendar</button><button data-v="strip" aria-pressed="false">Year strip</button></div>
+ <span class="nav" id="vnav"><button id="mUp" aria-label="Earlier month">▲</button><button id="mDn" aria-label="Later month">▼</button></span></div></div>
+ <div id="calv"><div class="vhead"><span></span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="vscroll" id="vscroll" tabindex="-1"><div class="vgrid" id="vgrid"></div></div></div>
+ <div class="scroll" id="stripv" hidden><div class="ygrid" id="ygrid"></div></div>
+ <div class="legend">
+  <span><svg width="14" height="14"><polygon points="7,1 13,13 1,13" fill="var(--coral)"/></svg>Today</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--sea)"/></svg>3 of 3 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--sea)"/><circle cx="7" cy="7" r="3" fill="var(--sea)"/></svg>1 or 2 rings</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="2" fill="var(--faint)"/></svg>Quiet day</span>
+  <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--faint)"/></svg>Ahead</span>
+ </div>
+</section>
+
+<div class="two">
+ <section class="card">
+  <h2>What happened to your tasks</h2>
+  <p class="lead" id="tlead"></p>
+  <div class="bars" id="bars" aria-label="Tasks done, carried and pruned per week"></div>
+  <div class="bx" id="bx"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--sea)"></i>Done</span><span><i class="sw" style="background:var(--faint)"></i>Carried</span><span><i class="sw" style="background:var(--coral);opacity:.75"></i>Pruned</span></div>
+  <div class="nudge" id="nudge"></div>
+ </section>
+
+ <section class="card">
+  <h2>How you've been feeling</h2>
+  <p class="lead" id="flead"></p>
+  <div class="quad" id="quad"></div>
+ </section>
+
+ <section class="card">
+  <h2>Your daily ritual</h2>
+  <p class="lead" id="rlead"></p>
+  <div class="rit" id="rit"></div>
+ </section>
+
+ <section class="card">
+  <h2>When you show up</h2>
+  <p class="lead" id="wlead"></p>
+  <div class="when" id="when"></div>
+ </section>
+</div>
+<p class="priv">Reports are drawn only from data stored on this device and your Chrome Sync.</p>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=20261129;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const TODAY=new Date(2026,10,29),Y0=new Date(2026,0,1);
+const FEEL={pe:['Energised','Hopeful','Proud'],pc:['Calm','Content','Grateful'],ue:['Anxious','Frustrated','Overwhelmed'],uc:['Tired','Sad','Flat']};
+const AFF=['I finish what I start.','Calm is my speed.','Small steps, every day.','I choose what matters.'];
+const REF=['Good focus before lunch.','Too many meetings; protect mornings.','Proud of the walk.','Slow day, and that is fine.'];
+const TASKS=['Store listing draft','Gym 30 min','Read 10 pages','Inbox to zero','Call mum','Fix time zone bug','Plan Q1 habits'];
+// generate days
+const days=[];for(let d=new Date(Y0);d<=new Date(2026,11,31);d.setDate(d.getDate()+1)){const dd=new Date(d),past=dd<=TODAY,m=dd.getMonth();
+ const steady=.42+.4*(m/10)-(m===7?.15:0);const good=rnd()<steady;const r=()=>rnd()<(good?.93:.3);
+ const rings=past?[r(),r(),r()]:[false,false,false];const q=Object.keys(FEEL)[Math.floor(rnd()*4*(rnd()<.6?.5:1))];
+ const done=past?Math.floor(rnd()*7)+(rings.filter(Boolean).length):0;
+ days.push({d:dd,past,rings,n:rings.filter(Boolean).length,quad:q,feel:(f=>rings[1]?f:null)(FEEL[q][Math.floor(rnd()*3)]),aff:(a=>rings[0]?a:null)(AFF[Math.floor(rnd()*4)]),ref:(r=>rings[2]?r:null)(REF[Math.floor(rnd()*4)]),done,carried:past?Math.floor(rnd()*3):0,pruned:past&&rnd()<.35?1+Math.floor(rnd()*2):0,
+  per:Math.floor(rnd()*6),one:past&&rnd()<.78})}
+const isToday=x=>+x.d===+TODAY;
+let range=12;
+function windowDays(){const from=new Date(TODAY);from.setDate(from.getDate()-range*7+1);return days.filter(x=>x.past&&x.d>=from)}
+
+function kpis(){const w=windowDays(),st=w.filter(x=>x.n===3).length,one=Math.round(100*w.filter(x=>x.one).length/w.length);
+ let best=0,cur=0,miss=0;for(const x of days.filter(x=>x.past)){if(x.n===3){cur++;miss=0}else if(++miss>2){cur=0;miss=0}best=Math.max(best,cur)}
+ const pr=w.slice(-7).reduce((a,x)=>a+x.pruned,0);
+ $('#kpis').innerHTML=[[st,'stacked days in range'],[one+'%','days you finished your 1'],[best,'longest stack (2 missed days allowed)'],[pr,'tasks pruned this week']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}
+
+function kelp(){const el=$('#kelp');const draw=()=>{const W=el.clientWidth,H=el.clientHeight,base=H-42,colW=W/12;
+ const months=['J','F','M','A','M','J','J','A','S','O','N','D'];let s=`<defs><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)" stop-opacity=".05"/><stop offset="1" stop-color="var(--sea)" stop-opacity=".22"/></linearGradient></defs><rect width="${W}" height="${base}" fill="url(#wat)" rx="12"/><path d="M0 ${base} Q ${W/4} ${base-8} ${W/2} ${base} T ${W} ${base} V ${H} H 0Z" fill="var(--sand)"/>`;
+ const max=31;
+ for(let m=0;m<12;m++){const md=days.filter(x=>x.d.getMonth()===m&&x.past),grow=md.filter(x=>x.n>=2),stk=md.filter(x=>x.n===3),one=md.filter(x=>x.n===1).length,cx=colW*m+colW/2,h=(base-24)*(grow.length/max),top=base-h;
+  for(let j=0;j<Math.min(one,14);j++){const a=(j/13)*Math.PI,len=10+(j%4)*3;s+=`<path d="M${cx} ${base-2} q ${Math.cos(a)*len*.6} 5 ${Math.cos(a)*len} ${9+Math.sin(a)*5}" stroke="var(--kelp)" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}
+  if(grow.length)s+=`<path d="M${cx} ${base} C ${cx-6} ${base-h*.35}, ${cx+6} ${base-h*.7}, ${cx} ${top}" stroke="var(--kelp)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  grow.forEach((x,i)=>{const t=(i+1)/(grow.length+1),y=base-h*t,side=i%2?1:-1,len=Math.min(colW*.42,22);
+   if(x.n===3)s+=`<path class="leaf" style="animation-delay:${-(i*.4)}s" d="M${cx} ${y} q ${side*len*.5} ${-len*.45} ${side*len} ${-len*.15} q ${-side*len*.45} ${len*.35} ${-side*len} ${len*.15}Z" fill="var(--kelp)" opacity="${.55+.45*t}"/>`;
+   else s+=`<circle cx="${cx+side*5}" cy="${y}" r="3.6" fill="var(--float)" stroke="var(--kelp)" stroke-width="1"/>`});
+  s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--soft)">${W<520?months[m]:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]}</text>`;
+  if(grow.length&&W>=520)s+=`<text x="${cx}" y="${top-8}" text-anchor="middle" font-size="12" style="font-family:var(--fd)" fill="var(--ink)">${grow.length}</text>`;
+  s+=`<rect x="${cx-colW/2}" y="0" width="${colW}" height="${H}" fill="transparent" data-m="${m}" data-k="${stk.length}" data-f="${grow.length-stk.length}" data-o="${one}" data-t="${md.length}"/>`}
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`};
+ const ro=new ResizeObserver(draw);ro.observe(el)}
+
+function mark(x){if(isToday(x))return`<polygon points="11,2 20,19 2,19" fill="var(--coral)"/>`;
+ if(!x.past)return`<circle cx="11" cy="11" r="8" fill="none" stroke="var(--faint)" stroke-width="1.5"/>`;
+ if(x.n===3)return`<circle cx="11" cy="11" r="9" fill="var(--sea)"/>`;
+ if(x.n)return`<circle cx="11" cy="11" r="9" fill="none" stroke="var(--sea)" stroke-width="1.5"/><circle cx="11" cy="11" r="${2+x.n*2}" fill="var(--sea)"/>`;
+ return`<circle cx="11" cy="11" r="2.5" fill="var(--faint)"/>`}
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function vgrid(){const off=(Y0.getDay()+6)%7;let h='';
+ for(let w=0;w<53;w++){const st=new Date(Y0);st.setDate(1-off+w*7);let lab='';
+  const first=[...Array(7)].map((_,i)=>{const d=new Date(st);d.setDate(d.getDate()+i);return d}).find(d=>d.getDate()===1&&d.getFullYear()===2026);
+  if(first||w===0)lab=`<b>${MN[(first||Y0).getMonth()]}</b>`;
+  h+=`<div class="vrow" data-w="${w}" data-m="${(first||st).getMonth()}"><span class="lab">${lab}<span>W${w+1}</span></span>`;
+  for(let i=0;i<7;i++){const idx=w*7+i-off,x=days[idx];const d=new Date(st);d.setDate(d.getDate()+i);
+   if(!x||d.getFullYear()!==2026){h+=`<span class="vc out"></span>`;continue}
+   const m=d.getMonth(),cls=m===TODAY.getMonth()?'cur':(m%2?'alt':'');
+   h+=`<span class="vc ${cls}" tabindex="0" data-i="${idx}" aria-label="${d.toDateString()}"><span class="dn">${d.getDate()}</span><svg viewBox="0 0 22 22">${mark(x)}</svg></span>`}
+  h+='</div>'}
+ $('#vgrid').innerHTML=h}
+function goMonth(m){const sc=$('#vscroll'),rows=[...sc.querySelectorAll('.vrow')];const r=rows.find(r=>[...r.querySelectorAll('[data-i]')].some(c=>{const d=days[+c.dataset.i].d;return d.getMonth()===m&&d.getDate()===1}))||rows[0];
+ cur=m;sc.scrollTo({top:Math.max(0,r.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-80)})}
+let cur=TODAY.getMonth();
+function ygrid(){let h='<span></span>';const off=(Y0.getDay()+6)%7;let lastM=-1;
+ for(let w=0;w<53;w++){const d=new Date(Y0);d.setDate(1-off+w*7);const m=d.getMonth();h+=`<span class="mlab" style="grid-column:${w+2}">${m!==lastM&&d.getFullYear()===2026?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]:''}</span>`;if(d.getFullYear()===2026)lastM=m}
+ const wd=['Mon','','Wed','','Fri','','Sun'];
+ for(let r=0;r<7;r++){h+=`<span class="c" style="grid-row:${r+2};grid-column:1">${wd[r]}</span>`;
+  for(let w=0;w<53;w++){const i=w*7+r-off;const x=days[i];h+=`<span class="c" style="grid-row:${r+2};grid-column:${w+2}" ${x?`tabindex="0" data-i="${i}"`:''}>${x?`<svg viewBox="0 0 22 22">${mark(x)}</svg>`:''}</span>`}}
+ $('#ygrid').innerHTML=h}
+
+const weekKey=d=>{const t=new Date(d);t.setDate(t.getDate()-(t.getDay()+6)%7);return +t};
+function tasks(){const w=windowDays(),g=new Map();w.forEach(x=>{const k=weekKey(x.d);const o=g.get(k)||{d:0,c:0,p:0,k};o.d+=x.done;o.c+=x.carried;o.p+=x.pruned;g.set(k,o)});
+ let arr=[...g.values()];if(range===52){const mm=new Map();w.forEach(x=>{const k=x.d.getMonth();const o=mm.get(k)||{d:0,c:0,p:0,k:+new Date(2026,k,1),m:1};o.d+=x.done;o.c+=x.carried;o.p+=x.pruned;mm.set(k,o)});arr=[...mm.values()]}
+ const max=Math.max(...arr.map(o=>o.d+o.c+o.p));
+ $('#bars').innerHTML=arr.map(o=>`<div class="bar" tabindex="0" data-b="${o.d},${o.c},${o.p},${o.k},${o.m?1:0}"><i class="d" style="height:${100*o.d/max}%"></i><i class="c" style="height:${100*o.c/max}%"></i><i class="p" style="height:${100*o.p/max}%"></i></div>`).join('');
+ $('#bx').innerHTML=arr.map((o,i)=>{const d=new Date(o.k);return`<span>${o.m?d.toLocaleDateString('en-GB',{month:'short'}).slice(0,3):(i%Math.ceil(arr.length/6)===0?d.getDate()+'/'+(d.getMonth()+1):'')}</span>`}).join('');
+ const T=arr.reduce((a,o)=>({d:a.d+o.d,c:a.c+o.c,p:a.p+o.p}),{d:0,c:0,p:0}),rate=Math.round(100*T.d/(T.d+T.c+T.p));
+ $('#tlead').textContent=`${rate}% of the tasks you wrote got done. ${T.p} faded away after 3 days.`;
+ const lw=arr[arr.length-1];$('#nudge').textContent=lw.p?`${lw.p} tasks faded this week. Maybe they weren't yours to carry. Try writing only what truly matters tomorrow.`:'Nothing faded this week. You wrote what mattered.'}
+
+function feelings(){const w=windowDays().filter(x=>x.feel),c={pe:0,pc:0,ue:0,uc:0},words={};w.forEach(x=>{c[x.quad]++;words[x.feel]=(words[x.feel]||0)+1});
+ const tot=w.length,top=Object.entries(words).sort((a,b)=>b[1]-a[1])[0];
+ const col={pe:'var(--rise)',pc:'var(--high)',ue:'var(--coral)',uc:'var(--ebb)'},lab={pe:'Bright and energised',pc:'Calm and content',ue:'Tense or stretched',uc:'Low and tired'};
+ const cell=k=>{const p=Math.round(100*c[k]/tot),ws=FEEL[k].map(f=>`${f} ${words[f]||0}`).join(' · ');return`<div class="q" style="background:color-mix(in srgb,${col[k]} ${12+p*.6}%,transparent)"><small>${lab[k]}</small><b>${p}%</b><span class="w">${ws}</span></div>`};
+ $('#quad').innerHTML=`<div class="axis ax-y">Energy: low ↔ high</div>${cell('ue')}${cell('pe')}${cell('uc')}${cell('pc')}<span></span><div class="axis ax-x">Unpleasant ↔ pleasant</div>`;
+ $('#flead').textContent=`From ${tot} check-ins. Your most-named feeling was ${top[0].toLowerCase()} (${top[1]} days). All feelings are welcome here.`}
+
+function rituals(){const w=windowDays(),n=w.length;const R=[['Affirm',0,'var(--rise)'],['Check in',1,'var(--high)'],['Reflect',2,'var(--ebb)']];
+ const g=new Map();w.forEach(x=>{const k=weekKey(x.d);const o=g.get(k)||[0,0,0,0];x.rings.forEach((v,i)=>o[i]+=v);o[3]++;g.set(k,o)});const wk=[...g.values()].slice(-12);
+ let best=['',0];$('#rit').innerHTML=R.map(([l,i,c])=>{const p=Math.round(100*w.filter(x=>x.rings[i]).length/n);if(p>best[1])best=[l,p];
+  return`<div class="rrow"><span>${l}</span><div class="meter"><i style="width:${p}%;background:${c}"></i></div><b>${p}%</b><span></span><div class="spark" aria-hidden="true">${wk.map(o=>`<i style="height:${100*o[i]/o[3]}%;background:${c}"></i>`).join('')}</div></div>`}).join('');
+ $('#rlead').textContent=`${best[0]} is your strongest habit (${best[1]}% of days). Bars show each week.`}
+
+function when(){const w=windowDays(),P=['Early Club','Morning','Noon','Evening','Night','Midnight'],c=[0,0,0,0,0,0];w.forEach(x=>c[x.per]++);const max=Math.max(...c),top=c.indexOf(max);
+ $('#when').innerHTML=P.map((p,i)=>`<div><div class="blk" style="background:color-mix(in srgb,var(--sea) ${10+70*c[i]/max}%,transparent)">${c[i]}</div>${p}</div>`).join('');
+ $('#wlead').textContent=`You open the most tabs in the ${P[top].toLowerCase()}. That's your best window for the 1.`}
+
+const tip=$('#tip');function show(el,h){tip.innerHTML=h;tip.style.display='block';const o=el.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(o.left,innerWidth-290))+'px';tip.style.top=(o.bottom+8)+'px'}
+function hide(){tip.style.display='none'}
+function dayBody(n,aff,feel,ref,done){const parts=[aff&&'Affirm',feel&&'Check-in',ref&&'Reflect'].filter(Boolean);
+ let h=n?`Tide rings: ${n}/3 (${parts.join(', ')})<br>`:'A quiet day: no affirmation, check-in or reflection.<br>';
+ if(aff)h+=`Affirmation: ${esc(aff)}<br>`;if(feel)h+=`Feeling: ${esc(feel)}<br>`;if(ref)h+=`Reflection: ${esc(ref)}<br>`;
+ return h+(done?`Done: ${done}`:(n?'':"Nothing recorded, and that's okay."))}
+function dayTip(el){const x=days[+el.dataset.i];let h=`<b>${x.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</b><br>`;
+ h+=x.past?dayBody(x.n,x.aff,x.feel,x.ref,x.done?`${x.done} tasks (${esc(TASKS[x.done%7])}…)`:''):'Ahead. Nothing yet.';show(el,h)}
+$('#ygrid').addEventListener('mouseover',e=>{const c=e.target.closest('[data-i]');c?dayTip(c):hide()});$('#ygrid').addEventListener('focusin',e=>{const c=e.target.closest('[data-i]');if(c)dayTip(c)});
+$('#ygrid').addEventListener('mouseleave',hide);$('#ygrid').addEventListener('focusout',hide);
+const barTip=el=>{const[d,c,p,k,m]=el.dataset.b.split(',').map(Number),dt=new Date(k);show(el,`<b>${m?dt.toLocaleDateString('en-GB',{month:'long'}):'Week of '+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b><br>Done ${d} · Carried ${c} · Pruned ${p}`)};
+$('#bars').addEventListener('mouseover',e=>{const b=e.target.closest('.bar');b?barTip(b):hide()});$('#bars').addEventListener('focusin',e=>{const b=e.target.closest('.bar');if(b)barTip(b)});
+$('#bars').addEventListener('mouseleave',hide);$('#bars').addEventListener('focusout',hide);
+$('#kelp').addEventListener('mousemove',e=>{const r=e.target.closest('[data-m]');if(!r)return hide();const m=+r.dataset.m;show(r,`<b>${new Date(2026,m,1).toLocaleDateString('en-GB',{month:'long'})}</b><br>${r.dataset.k} blades (full days)<br>${r.dataset.f} floats (2 rings)<br>${r.dataset.o} holdfast roots (1 ring)<br>of ${r.dataset.t} days`)});
+$('#kelp').addEventListener('mouseleave',hide);
+
+function all(){kpis();tasks();feelings();rituals();when()}
+document.querySelector('header .seg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;range=+b.dataset.r;document.querySelectorAll('header .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
+const stacked=days.filter(x=>x.past&&x.n===3).length;$('.sub').textContent=`${stacked} stacked days so far. Each leaf below is a day you affirmed, checked in and reflected.`;
+kelp();ygrid();vgrid();all();goMonth(cur);
+$('#mUp').onclick=()=>goMonth(Math.max(0,cur-1));$('#mDn').onclick=()=>goMonth(Math.min(11,cur+1));
+document.querySelector('.yctl .seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const cal=b.dataset.v==='cal';
+ document.querySelectorAll('.yctl .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#calv').hidden=!cal;$('#stripv').hidden=cal;$('#vnav').hidden=!cal;
+ if(cal)goMonth(cur);else{const sc=$('#stripv');sc.scrollLeft=sc.scrollWidth}});
+['#vgrid'].forEach(id=>{$(id).addEventListener('mouseover',e=>{const c=e.target.closest('[data-i]');c?dayTip(c):hide()});$(id).addEventListener('focusin',e=>{const c=e.target.closest('[data-i]');if(c)dayTip(c)});$(id).addEventListener('mouseleave',hide);$(id).addEventListener('focusout',hide)});
+$('#vscroll').addEventListener('scroll',hide);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Day Compass icon simplified for 16px: no ticks, bolder needle -->
+  <circle cx="8" cy="8" r="7.75" fill="#ededce"/>
+  <circle cx="8" cy="8" r="6.25" fill="#0c2c55"/>
+  <g transform="rotate(40 8 8)">
+    <path d="M8 2.3 L10.3 8 L5.7 8 Z" fill="#ededce"/>
+    <path d="M5.7 8 L10.3 8 L8 13.7 Z" fill="#629fad"/>
+  </g>
+</svg>

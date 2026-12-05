@@ -1,71 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Day is yours</title>
-  <link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day's Compass</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <button id="motivate-btn" class="motivate-btn">Make today count</button>
-      <div class="time-display">
-        <div id="clock" class="clock">--:--:--</div>
-        <div class="timezone-controls">
-          <select id="timezone-select" aria-label="Select time zone"></select>
-          <button id="set-default-tz" class="btn-small">Set as Default</button>
-        </div>
-        <div id="timezone-info" class="timezone-info"></div>
-      </div>
-    </header>
-
-    <section class="date-hierarchy" id="date-hierarchy">
-      <!-- Populated by JS -->
-    </section>
-
-    <section id="weather-section" class="weather-section" style="display:none;">
-      <div id="weather-content"></div>
-    </section>
-
-    <section class="tasks-section">
-      <h2>Today’s Focus</h2>
-      <div class="task-group">
-        <label>1 Most Important Task</label>
-        <input type="text" id="task-1" class="task-input important" placeholder="The single most important thing today...">
-      </div>
-      <div class="task-group">
-        <label>3 Major Tasks</label>
-        <input type="text" class="task-input major" data-index="0" placeholder="Major task 1">
-        <input type="text" class="task-input major" data-index="1" placeholder="Major task 2">
-        <input type="text" class="task-input major" data-index="2" placeholder="Major task 3">
-      </div>
-      <div class="task-group">
-        <label>5 Smaller Priorities</label>
-        <input type="text" class="task-input small" data-index="0" placeholder="Priority 1">
-        <input type="text" class="task-input small" data-index="1" placeholder="Priority 2">
-        <input type="text" class="task-input small" data-index="2" placeholder="Priority 3">
-        <input type="text" class="task-input small" data-index="3" placeholder="Priority 4">
-        <input type="text" class="task-input small" data-index="4" placeholder="Priority 5">
-      </div>
-    </section>
-
-    <aside id="widgets-panel" class="widgets-panel">
-      <h3>Widgets</h3>
-      <div id="widgets-container"></div>
-    </aside>
-
-    <section class="journal-section" id="journal-section">
-      <!-- Dynamic journal boxes rendered by JS -->
-    </section>
-
-    <footer>
-      <button id="theme-toggle" class="btn-small" title="Toggle light/dark">☾</button>
-      <button id="open-settings" class="btn-text">Settings & Widgets</button>
-      <span id="sync-status">Local</span>
-    </footer>
+<header class="brand"><h1>Day's Compass</h1><p>Today is my day</p></header>
+<div class="acts" role="group" aria-label="Daily ritual">
+ <button id="bAff" data-ring="rise"><span class="tk"></span>Affirm</button>
+ <button id="bChk" data-ring="high"><span class="tk"></span>Check</button>
+ <button id="bRef" data-ring="ebb"><span class="tk"></span>Reflect</button>
+</div>
+<main>
+ <section class="hero">
+  <div class="sky">
+   <div class="skyhead"><span id="dateLine"></span>
+    <span class="wx" id="wx" tabindex="0"><span id="wxI"></span> <span id="city"></span><span id="locq" title="Estimated from your time zone"> ⓘ</span>
+     <span class="wxcard" role="tooltip">
+      <span id="wxRows"></span>
+      <p id="lochint" class="lochint">Estimated from your computer's time zone, so a VPN can't move it. Set your city for exact sunrise and sunset. <button id="setLoc" type="button">Set your location</button></p>
+     </span></span></div>
+   <svg class="arc" id="arc" viewBox="0 0 520 130" aria-label="Sun and moon track from sunrise to sunset and through the night"><path d="M10 112 Q260 -50 510 112" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><g id="orb"></g><text id="lL" x="10" y="128" font-size="12" fill="var(--soft)"></text><text id="lR" x="510" y="128" font-size="12" text-anchor="end" fill="var(--soft)"></text></svg>
   </div>
+  <div class="clock" id="clock"></div>
+  <p class="greet" id="greet"></p>
+  <button class="lens" id="lens" title="Tap to change how time is counted"></button>
+  <p class="msg" id="msg"></p>
 
-  <script src="js/newtab.js"></script>
+  <div class="one" id="oneBox">
+   <input type="checkbox" class="ck" id="c1" aria-label="Mark the 1 task done">
+   <div style="flex:1"><label for="t1">The 1 that makes today a win</label><input type="text" id="t1" class="ti1" placeholder="What would make today a win?" autocomplete="off"></div>
+  </div>
+  <div class="tiers">
+   <details open id="d3"><summary>3 major <span id="s3"></span></summary><div id="l3"></div></details>
+   <details open id="d5"><summary>5 small <span id="s5"></span></summary><div id="l5"></div></details>
+  </div>
+ </section>
+
+ <aside class="side">
+  <div class="panel">
+   <h2>Today's tide</h2>
+   <div class="rings">
+    <svg viewBox="0 0 120 120" id="ringsvg" aria-hidden="true"></svg>
+    <div class="rl" id="rl"></div>
+   </div>
+  </div>
+  <div class="panel weeks" id="weeks">
+   <h2>Your weeks <span class="nav"><button id="up" type="button" aria-label="Earlier weeks">▲</button> <button id="down" type="button" aria-label="Later weeks">▼</button></span></h2>
+   <div class="grid" id="grid"></div>
+   <div class="legend">
+    <span><svg width="14" height="14"><polygon points="7,1 13,13 1,13" fill="var(--coral)"/></svg>Today</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--sea)"/></svg>Stacked</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="2" fill="var(--faint)"/></svg>Quiet day</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--faint)"/></svg>Ahead</span>
+   </div>
+   <label class="hidej"><input type="checkbox" id="hide"> Hide journal in previews</label>
+  </div>
+ </aside>
+
+ <div class="foot">
+  <button class="chip" id="openPend" type="button">Pending <span id="pc"></span></button>
+  <button class="chip" id="openTools" type="button">Tools</button>
+  <a class="chip" id="openReports" href="reports.html">Reports</a>
+  <button class="chip" id="openSet" type="button">Settings</button>
+ </div>
+ <p class="status" id="status" role="status"></p>
+</main>
+
+<div class="drawer left" id="pend" role="dialog" aria-label="Pending tasks">
+ <button class="x" data-close type="button" aria-label="Close">×</button>
+ <h2>Pending</h2>
+ <p class="note">Today starts fresh. Bring a task back by choosing 1, 3 or 5. Untouched tasks leave after 3 days.</p>
+ <div id="plist"></div>
+</div>
+
+<div class="drawer right" id="tools" role="dialog" aria-label="Tools">
+ <button class="x" data-close type="button" aria-label="Close">×</button>
+ <h2>Tools</h2>
+ <p class="note">Quick jobs without leaving the tab.</p>
+ <div id="toolList"></div>
+</div>
+
+<div class="drawer right" id="set" role="dialog" aria-label="Settings">
+ <button class="x" data-close type="button" aria-label="Close">×</button>
+ <h2>Settings</h2>
+ <div class="tabs" role="tablist" id="stabs"></div>
+ <div id="spane"></div>
+ <p class="note">Changes apply instantly. No Save button.</p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="box"><h2 id="mt"></h2><p id="mp" class="note"></p><div id="mb"></div><div class="act" id="ma"></div></div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="cityList"></datalist>
+<datalist id="tzList"></datalist>
+
+<script src="js/cities.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/newtab.js"></script>
 </body>
 </html>
