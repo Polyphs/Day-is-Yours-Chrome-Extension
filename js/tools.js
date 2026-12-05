@@ -1,4 +1,4 @@
-// Day Compass: Tools drawer (quick note, calculator, currency, units, world clocks).
+// Day's Compass: Tools drawer (quick note, calculator, currency, units, world clocks).
 "use strict";
 
 let toolsBuilt = false;

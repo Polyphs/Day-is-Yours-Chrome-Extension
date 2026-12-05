@@ -1,4 +1,4 @@
-// Day Compass: the new tab.
+// Day's Compass: the new tab.
 "use strict";
 
 const UI = { weekOff: 0, lens: 0, lastKey: null, sun: null };
@@ -258,15 +258,20 @@ $(".acts").addEventListener("click", ringClick);
 
 function afterRitual() { changed(); renderRings(); renderSky(); renderWeeks(); }
 
+// Starter lines shown in the ritual boxes until the person saves their own.
+const DEFAULT_AFF = "Today is my day. I am going to do my best.";
+const DEFAULT_CHECK = "I will complete what is important today.";
+const DEFAULT_REF = "Today is my day. I can do better tomorrow.";
+
 function openAffirm() {
-  modal("Rising tide", "Start the stack: one line for who you are today.", `<textarea id="ta" aria-label="Affirmation" placeholder="I finish what I start.">${esc(rec().aff || "")}</textarea>`,
+  modal("Rising tide", "Start the stack: one line for who you are today.", `<textarea id="ta" aria-label="Affirmation" >${esc(rec().aff || DEFAULT_AFF)}</textarea>`,
     [{ l: "Later", f: () => {} }, { l: "Save affirmation", pri: 1, f: () => { rec().aff = $("#ta").value; afterRitual(); } }]);
 }
 function openCheck() {
   let pick = rec().feel || "";
   const chips = () => Object.values(FEELINGS).map(r => `<div class="frow">${r.map(f => `<button type="button" class="fchip" data-f="${f}" aria-pressed="${f === pick}">${f}</button>`).join("")}</div>`).join("");
   modal("Check in", "How are you feeling right now? There is no right answer.",
-    `<div id="fc" role="group" aria-label="Feelings">${chips()}</div><textarea id="ta" aria-label="Note" placeholder="How is the day going so far? (optional)">${esc(rec().feelNote || "")}</textarea><p id="heard" class="heard" aria-live="polite">${pick ? esc(HEARD[pick]) : ""}</p>`,
+    `<div id="fc" role="group" aria-label="Feelings">${chips()}</div><textarea id="ta" aria-label="Note" placeholder="How is the day going so far? (optional)">${esc(rec().feelNote || DEFAULT_CHECK)}</textarea><p id="heard" class="heard" aria-live="polite">${pick ? esc(HEARD[pick]) : ""}</p>`,
     [{ l: "Later", f: () => {} }, { l: "Save check-in", pri: 1, f: () => { const r = rec(); r.feel = pick; r.feelNote = $("#ta").value; afterRitual(); } }]);
   $("#fc").onclick = e => {
     const b = e.target.closest("[data-f]");
@@ -278,7 +283,7 @@ function openCheck() {
   };
 }
 function openReflect() {
-  modal("Ebb tide", "Close the day. What went well, and what will you carry into tomorrow?", `<textarea id="ta" aria-label="Reflection">${esc(rec().ref || "")}</textarea>`,
+  modal("Ebb tide", "Close the day. What went well, and what will you carry into tomorrow?", `<textarea id="ta" aria-label="Reflection">${esc(rec().ref || DEFAULT_REF)}</textarea>`,
     [{ l: "Later", f: () => {} }, { l: "Save reflection", pri: 1, f: () => { rec().ref = $("#ta").value; afterRitual(); } }]);
 }
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Day Compass: Planner & Journal",
-  "short_name": "Day Compass",
-  "version": "2.0.0",
+  "name": "Day's Compass: Today is my day",
+  "short_name": "Day's Compass",
+  "version": "2.1.0",
   "description": "Set your direction each day: today's 1-3-5 plan, a short journal ritual, and your weeks at a glance on every new tab.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

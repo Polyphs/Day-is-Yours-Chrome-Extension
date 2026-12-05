@@ -1,4 +1,4 @@
-// Day Compass: Reports, drawn from the data on this device.
+// Day's Compass: Reports, drawn from the data on this device.
 "use strict";
 
 const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

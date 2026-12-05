@@ -1,4 +1,4 @@
-# Day Compass: Planner & Journal
+# Day's Compass: Today is my day
 
 Make every day count toward what matters.
 
