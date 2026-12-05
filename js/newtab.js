@@ -260,32 +260,33 @@ function afterRitual() { changed(); renderRings(); renderSky(); renderWeeks(); }
 
 // Starter lines shown in the ritual boxes until the person saves their own.
 // One line per weekday, indexed Sunday (0) to Saturday (6), so each day reads a
-// little differently and the set repeats every week.
+// little differently and the set repeats every week. Themes: Tue and Thu focus on
+// wellbeing, Wed takes stock of relationships.
 const STARTERS = {
   aff: [
     "Today is my day. I will rest and begin again.",
     "Today is my day. I am going to do my best.",
-    "This day is mine. I will meet it with care.",
-    "Today is my day. I will give it my full attention.",
-    "I own this day. I will show up as my best self.",
+    "This day is mine. I will care for my body and mind.",
+    "Today is my day. I will make time for the people I love.",
+    "I own this day. I will be kind to myself as I work.",
     "Today is my day. I will finish the week strong.",
     "Today is mine. I will spend it well."
   ],
   check: [
     "I will make time for what truly matters today.",
     "I will complete what is important today.",
-    "I will focus on one important thing at a time.",
-    "I am halfway there. I will keep going on what matters.",
-    "I will finish what I started today.",
+    "I will pause, breathe and look after my wellbeing today.",
+    "I will reach out to someone who matters to me today.",
+    "I will take a break, move my body and drink enough water today.",
     "I will close out what is important before the week ends.",
     "I will do what matters today and let the rest wait."
   ],
   ref: [
     "Today was my day. I am ready for the week ahead.",
     "Today was my day. I will do better tomorrow.",
-    "Today was my day. Tomorrow I will build on it.",
-    "Today was my day. I did what I could, and tomorrow I will do more.",
-    "Today was my day. I will carry what I learned into tomorrow.",
+    "Today was my day. I looked after myself, and I will again tomorrow.",
+    "Today was my day. I am grateful for the people in my life.",
+    "Today was my day. I will rest and be gentle with myself tonight.",
     "Today was my day. I am proud of this week.",
     "Today was my day. I will rest well and begin again."
   ]
